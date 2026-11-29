@@ -35,7 +35,7 @@
   // ที่อยู่ PC มาจาก "chat.url" (ตั้งที่หน้าตั้งค่า → แชตน้องอัล) · ยังไม่ตั้ง = ใช้ชุดสำรองข้างล่าง (อาจเก่า)
   try {
     const u = localStorage.getItem('chat.url');
-    if (u && !location.search.includes('local')) { const pc = new URL(u); location.replace(pc.origin + '/app/mock/'); }
+    if (u && !location.search.includes('local')) { const pc = new URL(u); location.replace(pc.origin + '/app/mock/?hub=' + (window.AlphaTheme && AlphaTheme.isDark() ? 'dark' : 'light')); }
   } catch (e) {}
   // ใหม่สุดไว้บน
   const MOCKS = [
