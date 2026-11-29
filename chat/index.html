@@ -9,7 +9,7 @@
 <title>แชต · Alpha</title>
 <script src="/alpha-theme.js"></script>
 <!--
-  แชตกับน้องอัล (บอทบน PC) ฝังผ่าน iframe
+  แชตกับ Alpha (บอทบน PC) ฝังผ่าน iframe
   - หน้าแชตตัวจริงอยู่ที่ repo alpha (app/) เสิร์ฟผ่าน Tailscale https บน PC → ต่อได้เฉพาะเครื่องที่อยู่ใน tailnet ของบอส
   - ที่อยู่แชตเก็บในเครื่องนี้ (localStorage "chat.url") ไม่ฝังในโค้ด เพราะ repo นี้เปิดสาธารณะ
   - PC ปิด / มือถือไม่ได้ต่อ Tailscale → ขึ้น "ออฟไลน์" หน้าอื่นของ hub ไม่กระทบ
@@ -46,11 +46,11 @@
 <body>
 <header class="bar">
   <a href="/" aria-label="กลับ Hub">‹ Hub</a>
-  <h1><span class="dot" id="dot"></span>น้องอัล</h1>
+  <h1><span class="dot" id="dot"></span>Alpha</h1>
   <a href="/#settings">ตั้งค่า</a>
 </header>
 <main>
-  <iframe id="frame" title="แชตน้องอัล" allow="clipboard-write" hidden></iframe>
+  <iframe id="frame" title="แชต Alpha" allow="clipboard-write" hidden></iframe>
   <div class="panel" id="msg"><b>กำลังเชื่อมต่อ…</b></div>
 </main>
 <script>
@@ -106,8 +106,8 @@
   }
   async function connect() {
     const url = get();
-    // ที่อยู่หน้าแชตตั้งที่หน้าตั้งค่าของ Alpha (การเชื่อมต่อ → แชตน้องอัล) ที่เดียว
-    if (!url) { state = 'setup'; $('dot').className = 'dot'; show('msg', '<b>ยังไม่ได้ตั้งที่อยู่หน้าแชต</b><small>ใส่ที่อยู่จาก Tailscale บน PC ที่หน้าตั้งค่าของ Alpha<br>หมวดการเชื่อมต่อ → แชตน้องอัล</small><a class="go" href="/#settings">ไปหน้าตั้งค่า</a>'); return; }
+    // ที่อยู่หน้าแชตตั้งที่หน้าตั้งค่าของ Alpha (การเชื่อมต่อ → แชต Alpha) ที่เดียว
+    if (!url) { state = 'setup'; $('dot').className = 'dot'; show('msg', '<b>ยังไม่ได้ตั้งที่อยู่หน้าแชต</b><small>ใส่ที่อยู่จาก Tailscale บน PC ที่หน้าตั้งค่าของ Alpha<br>หมวดการเชื่อมต่อ → แชต Alpha</small><a class="go" href="/#settings">ไปหน้าตั้งค่า</a>'); return; }
     if (state === 'frame') return;
     show('msg', '<b>กำลังเชื่อมต่อ…</b>');
     if (await online(url)) {

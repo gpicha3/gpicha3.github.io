@@ -1,4 +1,4 @@
-// ตัวละครของน้องอัล: ลูกบอลไล่สี + ตาสีขาว · 1 ห้องแชต = 1 ตัว (general / money / projects)
+// ตัวละครของ Alpha (Alpha · Penny · Iris = ชื่อตามห้อง): ลูกบอลไล่สี + ตาสีขาว · 1 ห้องแชต = 1 ตัว (general / money / projects)
 // ตั้งค่าได้ที่หน้าตั้งค่าของ Alpha (สี · ดวงตา · ลอย · กะพริบ)
 // เก็บที่ localStorage "alpha.character" (เครื่องนี้) และส่งไปเก็บบน PC (repo alpha → data/character.json)
 // ผ่าน /api/character ให้หน้าแชตใช้ค่าเดียวกัน · PC ปิดอยู่ก็ยังใช้ค่าบนเครื่องได้
@@ -6,9 +6,9 @@
 
 export const KEY = 'alpha.character';
 export const ROOMS = [
-  { id: 'general', name: 'ทั่วไป', desc: 'คุยทุกเรื่อง' },
-  { id: 'money', name: 'การเงิน', desc: 'งบ · ผ่อน · จด' },
-  { id: 'projects', name: 'โปรเจกต์', desc: 'โค้ด · ไอเดีย' },
+  { id: 'general', name: 'Alpha · ทั่วไป', desc: 'คุยทุกเรื่อง' },
+  { id: 'money', name: 'Penny · การเงิน', desc: 'งบ · ผ่อน · จด' },
+  { id: 'projects', name: 'Iris · โปรเจกต์', desc: 'โค้ด · ไอเดีย' },
 ];
 // [ชื่อ, ไฮไลต์, สีหลัก, สีรอง, สีล่าง]
 export const PALETTES = [
@@ -27,7 +27,7 @@ export const EYES = {
 export const DEFAULTS = {
   general: { p: 0, e: 'round' },
   money: { p: 1, e: 'round' },
-  projects: { p: 2, e: 'round' },
+  projects: { p: 4, e: 'round' },   // ม่วง (29 พ.ย. 2026)
   float: true,
   blink: true,
 };

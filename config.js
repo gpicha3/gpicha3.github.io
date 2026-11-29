@@ -41,11 +41,11 @@ export default [
     // หน้าแชตตัวจริงอยู่บน PC (repo alpha → app/) ผ่าน Tailscale · /chat/ ฝังด้วย iframe + ขึ้น "ออฟไลน์" ถ้า PC ปิด
     id: 'chat',
     name: 'แชต',
-    desc: 'คุยกับน้องอัลบน PC',
+    desc: 'คุยกับ Alpha · Penny · Iris บน PC',
     path: '/chat/',
     icon: '/chat/icon-192.png',
     color: '#ff7ab6',
-    keywords: ['chat', 'แชต', 'คุย', 'น้องอัล'],
+    keywords: ['chat', 'แชต', 'คุย', 'Alpha', 'Penny', 'Iris'],
   },
   {
     // งานค้าง/ไอเดีย/โปรเจกต์ จาก DB บน PC (repo alpha → app/tasks.html) · /tasks/ ฝังด้วย iframe เหมือนแชต

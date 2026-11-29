@@ -302,7 +302,7 @@ function viewMode() {
     : act('aEdit', 'pencil', 'แก้ไข', 'pri') +
       (i.status !== 'done' ? act('aDone', 'check', 'ทำเสร็จแล้ว', 'ok') : act('aReopen', 'restore', 'เปิดใหม่')) +
       (i.status === 'pause' ? act('aPlay', 'play', 'ทำต่อ') : i.status !== 'done' ? act('aPause', 'pause', 'พักไว้', 'warn') : '') +
-      act('aChat', 'chat', 'คุยกับน้องอัล') + act('aTrash', 'trash', 'ย้ายไปถังขยะ', 'bad');
+      act('aChat', 'chat', 'คุยกับ Alpha') + act('aTrash', 'trash', 'ย้ายไปถังขยะ', 'bad');
   b.className = 'swap';
   b.innerHTML = `<div class="mhead">${stPill(i.status)}<span>#${i.id}</span>${i.star ? `<span style="color:var(--star)">${ic('star','s')}</span>` : ''}</div>
     <h3>${esc(i.title)}</h3>

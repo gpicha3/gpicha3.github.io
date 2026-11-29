@@ -32,7 +32,7 @@
 <p class="note">หน้าตัวอย่างก่อนทำจริง · ข้อมูลในนี้เป็นตัวอย่าง ไม่ได้ต่อของจริง</p>
 <script>
   // ตัวจริงของห้อง mockup อยู่บน PC (repo alpha → app/mock/ เสิร์ฟผ่าน Tailscale) → แก้แล้วเห็นทันทีไม่ต้อง push
-  // ที่อยู่ PC มาจาก "chat.url" (ตั้งที่หน้าตั้งค่า → แชตน้องอัล) · ยังไม่ตั้ง = ใช้ชุดสำรองข้างล่าง (อาจเก่า)
+  // ที่อยู่ PC มาจาก "chat.url" (ตั้งที่หน้าตั้งค่า → แชต Alpha) · ยังไม่ตั้ง = ใช้ชุดสำรองข้างล่าง (อาจเก่า)
   try {
     const u = localStorage.getItem('chat.url');
     if (u && !location.search.includes('local')) { const pc = new URL(u); location.replace(pc.origin + '/app/mock/?hub=' + (window.AlphaTheme && AlphaTheme.isDark() ? 'dark' : 'light')); }
