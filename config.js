@@ -48,6 +48,17 @@ export default [
     keywords: ['chat', 'แชต', 'คุย', 'น้องอัล'],
   },
   {
+    // งานค้าง/ไอเดีย/โปรเจกต์ จาก DB บน PC (repo alpha → app/tasks.html) · /tasks/ ฝังด้วย iframe เหมือนแชต
+    // กล่อง "Tasks" หน้าแรกอ่าน /api/items/today (hub.js → loadTasks) · ?tab=today|open|todo|doing|done|all
+    id: 'tasks',
+    name: 'Tasks',
+    desc: 'งานค้าง · ไอเดีย · โปรเจกต์',
+    path: '/tasks/',
+    icon: '/tasks/icon.svg',
+    color: '#7C72F0',
+    keywords: ['tasks', 'task', 'งาน', 'งานค้าง', 'ไอเดีย'],
+  },
+  {
     // หน้าตัวอย่าง (mockup) ก่อนลงมือทำจริง · ข้อมูลตัวอย่างล้วน (repo สาธารณะ) · เพิ่ม mock ใหม่ที่ mock/index.html
     id: 'mock',
     name: 'Mock',

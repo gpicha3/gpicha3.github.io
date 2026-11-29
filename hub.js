@@ -243,6 +243,39 @@ function renderUsage() {
   $('#usageReset').textContent = !chatOnline && usage.at ? `ข้อมูลเมื่อ ${ago(usage.at)}` : days != null ? `รีเซ็ตใน ${days} วัน` : '';
 }
 
+/* ---------- งานวันนี้ (จาก PC: /api/items/today → กล่อง Tasks) ---------- */
+// PC ปิด = แสดงรายการล่าสุดที่จำไว้ + "ข้อมูลเมื่อ …" · ยังไม่ตั้ง chat.url = ซ่อนกล่อง
+// งานหมวดเงิน PC ไม่ส่งชื่อมา (มีแค่จำนวน) เพราะหน้านี้จำข้อมูลไว้ในเครื่อง
+const TASKS_KEY = 'hub.tasks';
+let tasks = store.get(TASKS_KEY, null);
+let tasksLive = false;
+async function loadTasks() {
+  const url = Char.pcApi('items/today');
+  if (!url) { tasksLive = false; renderTasks(); return; }
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    if (Array.isArray(j?.items)) { tasks = { ...j, at: Date.now() }; store.set(TASKS_KEY, tasks); tasksLive = true; }
+  } catch { tasksLive = false; } finally { clearTimeout(t); }
+  renderTasks();
+}
+const TASK_WHY = { overdue: 'Overdue', 'due today': 'Due today', today: 'Today', 'planned earlier': 'Planned earlier', 'due tomorrow': 'Due tomorrow', urgent: 'Urgent', 'this week': 'This week' };
+function renderTasks() {
+  const sec = $('#taskSec');
+  if (!Char.pcApi('items/today') || !tasks) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const stale = !tasksLive && tasks.at;
+  const more = tasks.total - tasks.items.length;
+  $('#taskMeta').textContent = stale ? `ข้อมูลเมื่อ ${ago(tasks.at)}` : tasks.total ? `${tasks.total} งาน` : '';
+  const row = (i) => `<span class="tk-row"><i class="tk-dot ${esc(i.status)}"></i><span class="tk-title">${esc(i.title)}</span>${i.star ? `<b class="tk-star">★</b>` : ''}<span class="tk-why ${i.why === 'overdue' ? 'bad' : ''}">${esc(TASK_WHY[i.why] || i.why)}</span></span>`;
+  $('#taskCard').innerHTML = tasks.items.length
+    ? `${tasks.items.map(row).join('')}<span class="tk-foot">${more > 0 ? `อีก ${more} งาน${tasks.money ? ` (เงิน ${tasks.money})` : ''} · ` : tasks.money ? `+ งานเงิน ${tasks.money} · ` : ''}ดูงานทั้งหมด ${CHEV}</span>`
+    : `<span class="tk-empty">${tasks.money ? `มีงานเรื่องเงิน ${tasks.money} งาน` : 'วันนี้ยังไม่มีงานที่ plan หรือใกล้ due'}</span><span class="tk-foot">ดูงานทั้งหมด ${CHEV}</span>`;
+}
+
 // ตัวเลขกับหน่วยไม่แยกบรรทัด เช่น "อีก 2 วัน" ไม่ขาดเป็น "อีก 2 / วัน"
 const keep = (t) => esc(t).replace(/ (\d[\d,.]*) (วัน|กม\.|บาท|รายการ)/g, '&nbsp;$1&nbsp;$2');
 const exact = (n) => (Number.isInteger(n) ? n.toLocaleString('en-US') : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -1101,6 +1134,7 @@ $('#chatUrl').addEventListener('change', async (e) => {
   chatMsg = v ? 'กำลังลองเชื่อมต่อ…' : null;
   renderChatConn();
   await loadUsage();
+  loadTasks();
   chatMsg = v ? (chatOnline ? 'เชื่อมต่อได้แล้วค่ะ' : 'บันทึกแล้ว แต่ยังต่อ PC ไม่ได้ (PC ปิด หรือเครื่องนี้ไม่ได้ต่อ Tailscale)') : null;
   renderChatConn();
 });
@@ -1144,7 +1178,7 @@ for (const k of ['tightPerDay', 'overMid', 'overHigh']) {
 }
 // กลับมาที่ Hub (เช่นกดกลับจากแอป หรือสลับแอป) แล้วข้อมูลเก่ากว่า 2 นาที ให้ดึงใหม่เงียบ ๆ
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (!syncedAt || Date.now() - syncedAt > 120000)) { refresh(); loadUsage(); }
+  if (document.visibilityState === 'visible' && (!syncedAt || Date.now() - syncedAt > 120000)) { refresh(); loadUsage(); loadTasks(); }
 });
 window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
 
@@ -1243,7 +1277,9 @@ $('#rpAvatar').innerHTML = Char.bot('general', charCfg);
 renderModeBtn();
 Char.applyMotion(charCfg);
 renderHome();
+renderTasks();
 loadUsage();
+loadTasks();
 if (location.hash === '#report') openReport({ push: false });
 else if (location.hash === '#settings') openSettings();
 else if (needWelcome()) showSync();

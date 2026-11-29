@@ -83,6 +83,12 @@
         <span id="briefBot"></span>
       </button>
 
+      <!-- งานวันนี้จาก PC (/api/items/today) · แตะ = เปิด /tasks/ แท็บ Today · hub.js → loadTasks -->
+      <section id="taskSec" hidden>
+        <div class="sec-head"><h3>งานวันนี้ (Tasks)</h3><span id="taskMeta"></span></div>
+        <a class="card tasks-card" id="taskCard" href="/tasks/?tab=today" style="margin-top:18px"></a>
+      </section>
+
       <section id="usage" hidden>
         <div class="sec-head"><h3>การใช้งานสัปดาห์นี้ (Usage)</h3><span id="usageReset"></span></div>
         <div class="gauges" style="margin-top:18px">
