@@ -65,6 +65,8 @@ svg.fa { width: 1em; height: 1em; fill: currentColor; flex: none; }
   padding: calc(env(safe-area-inset-top) + 28px) max(20px, env(safe-area-inset-right), calc((100% - 520px) / 2)) calc(env(safe-area-inset-bottom) + 110px) max(20px, env(safe-area-inset-left), calc((100% - 520px) / 2)); }
 .home-scroll::-webkit-scrollbar { display: none; }
 .home-scroll > * { flex-shrink: 0; }
+/* ปุ่มเล็กท้ายหน้าแรก → เมนู Mock (หน้าตัวอย่างก่อนทำจริง) */
+.mock-link { align-self: center; font-size: 12px; font-weight: 600; color: var(--dim); text-decoration: none; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .me { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .me .bot { width: 42px; height: 42px; }
