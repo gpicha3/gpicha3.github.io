@@ -33,7 +33,7 @@
 <script>
   // ใหม่สุดไว้บน
   const MOCKS = [
-    { file: 'tasks.html', name: 'หน้างานค้าง (items)', desc: 'ดู · กรอง · เพิ่ม · แก้ · ลบ งานค้าง/ไอเดีย/โปรเจกต์ จาก DB บน PC', date: '29 พ.ย. 2026', state: 'รอบอสดู' },
+    { file: 'tasks.html', name: 'หน้างานค้าง (items)', desc: 'ดู · กรอง · เพิ่ม · แก้ · ลบ งานค้าง/ไอเดีย/โปรเจกต์ จาก DB บน PC', date: '29 พ.ย. 2026 · รอบ 2', state: 'รอบอสดู' },
   ];
   document.getElementById('list').innerHTML = MOCKS.map(m =>
     `<a class="card" href="${m.file}"><b>${m.name}</b><span class="tag">${m.state}</span><p>${m.desc}</p><p>${m.date}</p></a>`).join('');
