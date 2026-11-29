@@ -47,4 +47,14 @@ export default [
     color: '#ff7ab6',
     keywords: ['chat', 'แชต', 'คุย', 'น้องอัล'],
   },
+  {
+    // หน้าตัวอย่าง (mockup) ก่อนลงมือทำจริง · ข้อมูลตัวอย่างล้วน (repo สาธารณะ) · เพิ่ม mock ใหม่ที่ mock/index.html
+    id: 'mock',
+    name: 'Mock',
+    desc: 'หน้าตัวอย่างก่อนทำจริง',
+    path: '/mock/',
+    icon: '/mock/icon.svg',
+    color: '#ffb86b',
+    keywords: ['mock', 'ม็อก', 'ตัวอย่าง'],
+  },
 ];
