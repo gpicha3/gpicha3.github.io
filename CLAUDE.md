@@ -26,7 +26,7 @@
 | `log/sheet.js` | ส่งไป Apps Script (doPost) · คิวตอนเน็ตหลุด `alpha.logQueue` · ประวัติ 5 ชุด `alpha.logHistory` · รหัส `alpha.logWrite` |
 | `styles.css` | ธีมออโรร่า ม่วง-ชมพู รองรับ safe-area |
 | `templates/summary.template.js` | template สำหรับ summary.js ของแอปใหม่ |
-| `mock/` | เมนู "Mock" หน้าตัวอย่างก่อนทำจริง · `index.html` = รายการ (เพิ่มแถวใน `MOCKS`) · `<ชื่อ>.html` = mock แต่ละอัน · ข้อมูลตัวอย่างล้วน ห้ามใส่ข้อมูลจริง (repo สาธารณะ) · localStorage ขึ้นต้น `mock.` 📌 (29 พ.ย. 2026) |
+| `mock/` | เมนู "Mock" (ปุ่มท้ายหน้าแรก) · `index.html` เด้งไปตัวจริงบน PC (`<chat.url origin>/app/mock/` = repo alpha `app/mock/` · แก้แล้วเห็นทันที ไม่ต้อง push) · ยังไม่ตั้ง chat.url หรือเปิด `?local` = ชุดสำรองในนี้ (อาจเก่า) · ข้อมูลตัวอย่างล้วน · localStorage ขึ้นต้น `mock.` 📌 (29 พ.ย. 2026) |
 
 localStorage ที่ Alpha ใช้: `hub.cache.v1` (ผลสรุปล่าสุด) · `hub.tease` / `hub.listens` (แซว) · `alpha.logWrite` / `alpha.logQueue` / `alpha.logHistory` / `alpha.learnedCategory` (จดรายรับรายจ่าย) · `hub.voice` (โหมดเสียง) · `hub.speech.v1` (ประโยคที่ใช้ล่าสุดของแต่ละ key) · `alpha.settings` (ตั้งค่า) · sessionStorage `hub.session` (มี = แอปเปิดค้างอยู่ ไม่โชว์หน้า welcome ซ้ำ) · `hub.perf` (เวลาโหลด 30 ครั้งล่าสุด แสดงท้ายหน้าตั้งค่า) ·
 `alpha.theme` (ธีมสี — ตอนนี้ใช้กับ fuel-logger/finance-app เท่านั้น หน้า Alpha ใช้ Soft Indigo เสมอ · ดูตาราง apps ใน `alpha-theme.js`) ·
