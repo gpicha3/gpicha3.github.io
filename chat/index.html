@@ -85,7 +85,9 @@
 
   // the chat uses the hub's light/dark (unless a mode was picked inside the chat's own settings)
   const hubMode = () => (window.AlphaTheme && window.AlphaTheme.isDark() ? 'dark' : 'light');
-  const chatSrc = url => url + (url.includes('?') ? '&' : '?') + 'hub=' + hubMode();
+  // + t=<now>: the PC (Tailscale serve) sends no Cache-Control, so iOS kept an old copy of the chat page in this
+  // iframe for days · a new address each time the hub opens the chat makes it load the current one (30 Nov 2026)
+  const chatSrc = url => url + (url.includes('?') ? '&' : '?') + 'hub=' + hubMode() + '&t=' + Date.now();
 
   const KEY = 'chat.url';
   const $ = id => document.getElementById(id);
