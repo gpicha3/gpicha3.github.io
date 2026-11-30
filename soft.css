@@ -240,3 +240,41 @@ svg.fa { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 /* iOS ใส่เบลอเองที่ขอบบน (ใต้แถบสถานะและเลยลงมานิดหนึ่ง) → หัวของทุกหน้าเว้นลงมาให้พ้นช่วงนั้น ตัวหนังสือจะคมชัด */
 .overlay { padding-top: calc(env(safe-area-inset-top) + 26px); }
+
+/* ---------- Alpha PC widget (#43) · สถานะบอท + usage + ค่าคอม · offline = การ์ดเทา + จุดแดง ---------- */
+.pcw { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; --st: #1FB860; position: relative; overflow: hidden; }
+.pcw.working { --st: #F08C00; } .pcw.waiting { --st: #E5484D; } .pcw.offline { --st: #E5484D; --brand: #A3A3AE; }
+.pcw::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 100% 0, color-mix(in srgb, var(--st) 10%, transparent), transparent 60%); }
+.pcw.offline::after { display: none; }
+.pcw.offline .pcw-bot .bot { filter: grayscale(1); opacity: .7; }
+.pcw-head { display: flex; align-items: center; gap: 12px; }
+.pcw-bot { position: relative; flex: none; }
+.pcw-bot .bot { width: 44px; height: 44px; }
+.pcw-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--st); border: 2.5px solid var(--surface-2); z-index: 2; }
+.pcw-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pcw-who b { font-size: 16px; }
+.pcw-who small { font-size: 12px; color: var(--lav); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcw-pill { display: inline-flex; align-items: center; gap: 6px; font: 700 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .1em; color: var(--st);
+  background: color-mix(in srgb, var(--st) 12%, transparent); padding: 5px 9px; border-radius: 99px; }
+.pcw-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--st); }
+.pcw.working .pcw-pill i, .pcw.waiting .pcw-pill i { animation: pcw-blink 1s steps(2) infinite; }
+@keyframes pcw-blink { 50% { opacity: .3; } }
+.pcw-usage { display: flex; flex-direction: column; gap: 7px; }
+.pcw-u, .pcw-disk { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; font: 11.5px/1.2 ui-monospace, "SF Mono", Menlo, monospace; }
+.pcw-u i, .pcw-disk i { font-style: normal; color: var(--lav); }
+.pcw-u em { font-style: normal; text-align: right; font-weight: 700; }
+.pcw .trk { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.pcw .trk b { display: block; height: 100%; border-radius: 3px; background: var(--brand); transition: width .6s ease; }
+.pcw-hw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 12px; border-top: 1px dashed var(--line, rgba(30, 27, 75, .1)); }
+.pcw-ring { display: flex; flex-direction: column; align-items: center; }
+.pcw-ring svg { width: 46px; height: 46px; }
+.pcw-ring .tr { fill: none; stroke: var(--surface-2); stroke-width: 4; }
+.pcw-ring .val { fill: none; stroke: var(--brand); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.pcw-ring .val.hot { stroke: #F08C00; }
+.pcw-ring text { font-size: 11px; font-weight: 700; fill: currentColor; text-anchor: middle; dominant-baseline: central; }
+.pcw-ring small { font: 10px/1.4 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: var(--lav); }
+.pcw-disk { grid-template-columns: auto 1fr auto; }
+.pcw-disk .trk { height: 5px; } .pcw-disk .trk b { background: var(--lav); }
+.pcw-open { display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line, rgba(30, 27, 75, .1)); border-radius: 14px; padding: 10px;
+  font-size: 13px; font-weight: 600; color: var(--brand); text-decoration: none; position: relative; z-index: 1; }
+.pcw-open .chev { width: 7px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }

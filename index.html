@@ -89,12 +89,10 @@
         <a class="card tasks-card" id="taskCard" href="/tasks/?tab=today" style="margin-top:18px"></a>
       </section>
 
+      <!-- Alpha PC (#43): สถานะบอท + usage + ค่าคอม จาก PC (/api/hud) · ปุ่มแยก → /hud/ (HUD มือถือ) -->
       <section id="usage" hidden>
-        <div class="sec-head"><h3>การใช้งานสัปดาห์นี้ (Usage)</h3><span id="usageReset"></span></div>
-        <div class="gauges" style="margin-top:18px">
-          <div class="card gauge" id="gWeek" style="--c:var(--brand)"></div>
-          <div class="card gauge" id="gFive" style="--c:var(--pink)"></div>
-        </div>
+        <div class="sec-head"><h3>Alpha PC</h3><span id="usageReset"></span></div>
+        <div class="card pcw" id="pcw" style="margin-top:18px"></div>
       </section>
 
       <section id="alertSec" hidden>

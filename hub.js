@@ -199,48 +199,79 @@ function renderTabbar(alerts = allAlerts()) {
     <button type="button" class="tab" data-report>${icon('chart-simple')}<span>รายงาน</span></button>`;
 }
 
-/* ---------- usage ของบอท + สถานะแชต (จาก PC ผ่าน Tailscale: /api/usage) ---------- */
-// PC ปิด / ไม่ได้ต่อ Tailscale = ซ่อนจุดเขียว และแสดงตัวเลขล่าสุดที่จำไว้ (ถ้ามี)
+/* ---------- Alpha PC (#43): สถานะบอท + usage + ค่าคอม (จาก PC ผ่าน Tailscale: /api/hud · PC เก่ายังไม่มี /hud = ใช้ /api/usage) ---------- */
+// PC ปิด / ไม่ได้ต่อ Tailscale = การ์ดเทา + จุดแดง และแสดงตัวเลขล่าสุดที่จำไว้ (ถ้ามี)
 const USAGE_KEY = 'hub.usage';
+const HUD_KEY = 'hub.hud';
 let chatOnline = false;
 let usage = store.get(USAGE_KEY, null);
-async function loadUsage() {
-  const url = Char.pcApi('usage');
-  if (!url) { chatOnline = false; renderUsage(); return; }
+let hud = store.get(HUD_KEY, null);
+async function getJson(url) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 5000);
   try {
     const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
     if (!r.ok) throw new Error(String(r.status));
-    const u = await r.json();
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function loadUsage(quiet = false) {
+  const url = Char.pcApi('hud');
+  if (!url) { chatOnline = false; renderUsage(); return; }
+  let u = null;
+  try {
+    const h = await getJson(url);
+    hud = { ...h, at: Date.now() }; store.set(HUD_KEY, hud); u = h.usage;
     chatOnline = true;
-    if (u?.week || u?.fiveHour) { usage = { ...u, at: Date.now() }; store.set(USAGE_KEY, usage); }
-  } catch { chatOnline = false; } finally { clearTimeout(t); }
+  } catch {
+    try { u = await getJson(Char.pcApi('usage')); chatOnline = true; } catch { chatOnline = false; }
+  }
+  if (u?.week || u?.fiveHour) { usage = { ...u, at: Date.now() }; store.set(USAGE_KEY, usage); }
   renderUsage();
+  if (quiet) return;
   renderTabbar();
   if (!$('#settings').hidden) renderChatConn();
   // PC ออนไลน์: ดึงค่าตัวละครที่อาจตั้งจากเครื่องอื่น
   if (chatOnline) Char.syncWithPc().then((c) => { if (c && c.at !== charCfg.at) { charCfg = c; Char.refreshAll(c); renderHome(); } });
 }
-const ARC = 'M14 58A46 46 0 0 1 106 58';
-function gauge(el, name, w, ico) {
-  const pct = Math.max(0, Math.min(100, Math.round(Number(w?.pct) || 0)));
+const PC_WHO = { general: 'Alpha', money: 'Penny', projects: 'Iris' };
+const PC_STATE = { idle: ['ONLINE', 'พร้อมคุย'], working: ['WORKING', 'กำลังคิด / ทำงานอยู่'], waiting: ['WAITING', 'รออนุญาตที่ PC'], offline: ['OFFLINE', 'PC ปิดอยู่'] };
+function resetText(w) {
   const reset = w?.resetsAt ? new Date(w.resetsAt) : null;
-  const when = reset && isFinite(reset) ? (reset - Date.now() < 86400000 ? `รีเซ็ต ${reset.toTimeString().slice(0, 5)}` : `รีเซ็ต ${TH_DAYS[reset.getDay()]} ${reset.getDate()}`) : '';
-  el.innerHTML = `<svg class="arc" viewBox="0 0 120 64" aria-hidden="true"><path class="track" d="${ARC}"/><path class="val" d="${ARC}" style="stroke-dashoffset:${(145 - (145 * pct) / 100).toFixed(1)}"/></svg>
-    <span class="g-ico">${icon(ico)}</span><b>${esc(name)}</b><small>ใช้ไป ${pct}%${when ? ` · ${esc(when)}` : ''}</small>`;
-  el.setAttribute('aria-label', `${name} ใช้ไป ${pct}%`);
+  if (!reset || !isFinite(reset)) return '';
+  return reset - Date.now() < 86400000 ? reset.toTimeString().slice(0, 5) : `${TH_DAYS[reset.getDay()]} ${reset.getDate()}`;
+}
+function pcRing(v, label, txt) {
+  const r = 19, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, Number(v) || 0));
+  return `<span class="pcw-ring"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}" class="tr"/>
+    <circle cx="23" cy="23" r="${r}" class="val${p >= 85 ? ' hot' : ''}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 23 23)"/>
+    <text x="23" y="24">${esc(txt)}</text></svg><small>${esc(label)}</small></span>`;
 }
 function renderUsage() {
   $('#chatDot').hidden = !chatOnline;
-  const show = !!(usage?.week || usage?.fiveHour);
+  const show = !!(usage?.week || usage?.fiveHour || hud);
   $('#usage').hidden = !show;
   if (!show) return;
-  gauge($('#gWeek'), 'Weekly', usage.week, 'bolt');
-  gauge($('#gFive'), 'Session 5 ชม.', usage.fiveHour, 'clock');
-  const reset = usage.week?.resetsAt ? new Date(usage.week.resetsAt) : null;
+  const st = chatOnline ? (hud?.state || 'idle') : 'offline';
+  const room = hud?.room || 'general';
+  const [tag, sub] = PC_STATE[st] || PC_STATE.idle;
+  const pc = chatOnline ? hud?.pc : null;
+  const bar = (name, w) => { const p = Math.max(0, Math.min(100, Math.round(Number(w?.pct) || 0)));
+    return `<span class="pcw-u"><i>${name}</i><span class="trk"><b style="width:${p}%"></b></span><em>${p}%</em></span>`; };
+  const ramPct = pc?.ram ? Math.round(pc.ram.used / pc.ram.total * 100) : 0;
+  const disk = pc?.disks?.[0];
+  const card = $('#pcw');
+  card.className = `card pcw ${st}`;
+  card.innerHTML = `<span class="pcw-head"><span class="pcw-bot">${Char.bot(room, charCfg)}<i class="pcw-dot"></i></span>
+      <span class="pcw-who"><b>${esc(PC_WHO[room] || room)}</b><small>${esc(sub)}${!chatOnline && (hud?.at || usage?.at) ? ` · ข้อมูลเมื่อ ${esc(ago(hud?.at || usage.at))}` : ''}</small></span>
+      <span class="pcw-pill"><i></i>${tag}</span></span>
+    <span class="pcw-usage">${bar('5H', usage?.fiveHour)}${bar('WEEK', usage?.week)}</span>
+    ${pc ? `<span class="pcw-hw">${pcRing(pc.cpu?.pct, 'CPU', pc.cpu?.pct ?? '–')}${pcRing(ramPct, 'RAM', ramPct)}${pcRing(pc.gpu?.util, 'GPU', pc.gpu?.util ?? '–')}${pcRing(pc.gpu?.temp, 'TEMP', pc.gpu ? pc.gpu.temp + '°' : '–')}</span>` : ''}
+    ${pc && disk ? `<span class="pcw-disk"><i>${esc(disk.name)} ${Math.round(disk.used / disk.total * 100)}%</i><span class="trk"><b style="width:${Math.round(disk.used / disk.total * 100)}%"></b></span><i>5H รีเซ็ต ${esc(resetText(usage?.fiveHour))}</i></span>` : ''}
+    <a class="pcw-open" href="/hud/">เปิด HUD เต็มจอ ${CHEV}</a>`;
+  const reset = usage?.week?.resetsAt ? new Date(usage.week.resetsAt) : null;
   const days = reset && isFinite(reset) ? Math.max(0, Math.ceil((reset - Date.now()) / 86400000)) : null;
-  $('#usageReset').textContent = !chatOnline && usage.at ? `ข้อมูลเมื่อ ${ago(usage.at)}` : days != null ? `รีเซ็ตใน ${days} วัน` : '';
+  $('#usageReset').textContent = days != null ? `week รีเซ็ตใน ${days} วัน` : '';
 }
 
 /* ---------- งานวันนี้ (จาก PC: /api/items/today → กล่อง Tasks) ---------- */
@@ -1279,6 +1310,8 @@ Char.applyMotion(charCfg);
 renderHome();
 renderTasks();
 loadUsage();
+// widget Alpha PC: อัปเดตสถานะ/ค่าคอมทุก 10 วิ ตอนเปิดหน้าอยู่ (เบาๆ ไม่ sync ตัวละคร)
+setInterval(() => { if (document.visibilityState === 'visible') loadUsage(true); }, 10000);
 loadTasks();
 if (location.hash === '#report') openReport({ push: false });
 else if (location.hash === '#settings') openSettings();
