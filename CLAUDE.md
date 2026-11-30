@@ -33,7 +33,9 @@ localStorage ที่ Alpha ใช้: `hub.cache.v1` (ผลสรุปล่
 `alpha.character` (สี/ตา/ลอย/กะพริบของตัวละคร + `at` เวลาแก้ล่าสุด · ซิงก์กับ PC ที่ `/api/character` → repo alpha `data/character.json`) ·
 `hub.usage` (usage % ล่าสุดจาก PC `/api/usage` แสดงตอน PC ปิด) · `hub.tasks` (งานวันนี้ล่าสุดจาก `/api/items/today`) · ที่อยู่ PC มาจาก `chat.url` (ตั้งที่หน้าตั้งค่า → การเชื่อมต่อ → แชตน้องอัล · หน้า /chat/ ใช้ key เดียวกัน)
 
-PC (repo alpha `ops/api.ts`) อนุญาตให้ origin `https://gpicha3.github.io` เรียกได้เฉพาะ `/api/usage` `/api/character` และ `/api/items/today` (CORS)
+PC (repo alpha `ops/api.ts`) อนุญาตให้ origin `https://gpicha3.github.io` เรียกได้เฉพาะ `/api/usage` `/api/character` `/api/items/today` และ `/api/hud` (CORS)
+
+**Alpha PC / HUD** 📌 (30 พ.ย. 2026 · #43): การ์ด "Alpha PC" หน้าแรก (แทนกล่อง Usage เดิม) = `hub.js` → `loadUsage/renderUsage` อ่าน `/api/hud` (สถานะบอท idle/working/waiting · ห้อง · usage · CPU RAM GPU ดิสก์) ทุก 10 วิ · PC เก่าที่ยังไม่มี `/hud` = ใช้ `/api/usage` · cache `hub.hud` `hub.usage` · ออฟไลน์ = การ์ดเทา + จุดแดง · CSS `.pcw` ท้าย `soft.css` · ปุ่ม "เปิด HUD เต็มจอ" → `hud/index.html` ฝัง iframe ของ PC `app/hud-mobile.html` (โครงเดียวกับ `/tasks/`) · จอรองบน PC = `app/hud.html`
 
 **Tasks** 📌 (30 พ.ย. 2026): `tasks/index.html` ฝัง iframe ของ PC `app/tasks.html` (ก๊อปโครงจาก `/chat/` · ส่ง `?hub=dark|light` และ `?tab=` ต่อให้) ·
 กล่อง "งานวันนี้ (Tasks)" หน้าแรก = `hub.js` → `loadTasks/renderTasks` อ่าน `/api/items/today` · cache `hub.tasks` (PC ปิด = แสดงอันล่าสุด + "ข้อมูลเมื่อ") · งานหมวดเงิน PC ส่งมาแค่จำนวน ไม่ส่งชื่อ
