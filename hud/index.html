@@ -85,7 +85,9 @@
 
   // the chat uses the hub's light/dark (unless a mode was picked inside the chat's own settings)
   const hubMode = () => (window.AlphaTheme && window.AlphaTheme.isDark() ? 'dark' : 'light');
-  const chatSrc = url => new URL('hud-mobile.html', new URL(url).origin + '/app/').href + '?hub=' + hubMode();
+  // &t= busts the phone's cached copy (tailscale serve sends no Cache-Control, so iOS kept the old HUD · 1 Dec 2026)
+  const loadT = Date.now();
+  const chatSrc = url => new URL('hud-mobile.html', new URL(url).origin + '/app/').href + '?hub=' + hubMode() + '&t=' + loadT;
 
   const KEY = 'chat.url';
   const $ = id => document.getElementById(id);
