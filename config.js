@@ -59,6 +59,17 @@ export default [
     keywords: ['tasks', 'task', 'งาน', 'งานค้าง', 'ไอเดีย'],
   },
   {
+    // หน้าที่บอททำจากแชต (แผน ตาราง สรุป) บน PC (repo alpha → app/pages/ · รายการจาก pages.json) · /pages/ ฝัง iframe เหมือน /tasks/
+    // ?p=<ไฟล์>.html เปิดหน้านั้นตรงๆ · การ์ด "Pages" หน้าแรก (index.html → #pageSec)
+    id: 'pages',
+    name: 'Pages',
+    desc: 'หน้าที่ Alpha · Penny · Iris ทำไว้',
+    path: '/pages/',
+    icon: '/pages/icon.svg',
+    color: '#0EA5A4',
+    keywords: ['pages', 'page', 'หน้า', 'แผน', 'สรุป'],
+  },
+  {
     // หน้าตัวอย่าง (mockup) ก่อนลงมือทำจริง · ข้อมูลตัวอย่างล้วน (repo สาธารณะ) · เพิ่ม mock ใหม่ที่ mock/index.html
     id: 'mock',
     name: 'Mock',

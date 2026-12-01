@@ -39,6 +39,7 @@ PC (repo alpha `ops/api.ts`) อนุญาตให้ origin `https://gpicha3
 
 **Tasks** 📌 (30 พ.ย. 2026): `tasks/index.html` ฝัง iframe ของ PC `app/tasks.html` (ก๊อปโครงจาก `/chat/` · ส่ง `?hub=dark|light` และ `?tab=` ต่อให้) ·
 กล่อง "งานวันนี้ (Tasks)" หน้าแรก = `hub.js` → `loadTasks/renderTasks` อ่าน `/api/items/today` · cache `hub.tasks` (PC ปิด = แสดงอันล่าสุด + "ข้อมูลเมื่อ") · งานหมวดเงิน PC ส่งมาแค่จำนวน ไม่ส่งชื่อ
+**Pages** 📌 (2 ธ.ค. 2026): `pages/index.html` ฝัง iframe ของ PC `app/pages/` (หน้ารวมจาก `pages.json` · โครงเดียวกับ `/tasks/` · `?p=<ไฟล์>.html` เปิดหน้านั้นตรงๆ · ต่อ `?hub=` + `&t=` กันแคช) · การ์ด "หน้าที่บอททำ (Pages)" หน้าแรก = `#pageSec` ใน index.html (ลิงก์คงที่ ไม่ได้ดึงข้อมูล) · CSS `.pages-card` ใน soft.css
 จุดเขียว "Alpha Online" / ปุ่มแชต = เรียก `/api/usage` สำเร็จ
 
 ไฟล์อื่น: `alpha-theme.js` (ธีม 6 ชุด โหลดใน head) · `assets/alpha-character.png` (ตัวละคร ห้ามแก้หน้า/ผม) ·
