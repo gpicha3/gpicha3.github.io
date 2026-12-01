@@ -85,8 +85,12 @@ svg.fa { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .pages-card b { font-size: 14.5px; }
 .pages-card small { font-size: 12px; color: var(--lav); }
 .pages-card .chev { flex: none; width: 7px; height: 12px; fill: none; stroke: var(--dim); stroke-width: 2; }
-/* ปุ่มเล็กท้ายหน้าแรก → เมนู Mock (หน้าตัวอย่างก่อนทำจริง) */
-.mock-link { align-self: center; font-size: 12px; font-weight: 600; color: var(--dim); text-decoration: none; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; }
+/* หน้าตั้งค่า หมวด "สำหรับ dev" → เมนู Mock (เดิมเป็นปุ่มเล็กท้ายหน้าแรก · ย้าย 2 ธ.ค. 2026) */
+.dev-link { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.dev-link span { flex: 1; display: flex; flex-direction: column; }
+.dev-link b { font-size: 14.5px; }
+.dev-link small { font-size: 12px; color: var(--lav); }
+.dev-link .chev { flex: none; width: 7px; height: 12px; fill: none; stroke: var(--dim); stroke-width: 2; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .me { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .me .bot { width: 42px; height: 42px; }
