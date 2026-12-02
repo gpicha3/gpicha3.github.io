@@ -182,7 +182,9 @@ function offlineRow(a, title, sub) {
   return `<a class="offline-card" href="${esc(a.setupLink || a.path)}"><div><b>${esc(a.name)} · ${esc(title)}</b><small>${esc(sub)}</small></div><span class="pill">${esc(M.card.setupButton)}</span></a>`;
 }
 
-// แถบเมนูล่าง: Home · Fuel · แชต (กลาง) · Finance · รายงาน · ตัวเลขชมพู = แจ้งเตือนด่วน/ใกล้ถึงของแอปนั้น
+// แถบเมนูล่างกระจกลอย (แบบ finance-app): Home · Fuel · แชต · Finance · รายงาน (5 แท็บเท่ากัน แชตไม่ยกสูงแล้ว 📌 3 ธ.ค. 2026)
+// แถบสี .tab-glider อยู่ใต้ Home (--i:0) · แตะ/ลากเลือกแท็บอื่น = แถบสีเลื่อนไปก่อนแล้วค่อยเปิดหน้า (tabDrag ข้างล่าง)
+// ตัวเลขชมพู = แจ้งเตือนด่วน/ใกล้ถึงของแอปนั้น · จุดเขียวที่แชต = PC ออนไลน์
 function renderTabbar(alerts = allAlerts()) {
   const count = (id) => alerts.filter((a) => a.app.id === id && a.level !== 'info').length;
   const app = (id) => APPS.find((a) => a.id === id);
@@ -192,12 +194,82 @@ function renderTabbar(alerts = allAlerts()) {
     return `<a class="tab" href="${esc(a.path)}" data-app="${esc(a.id)}">${icon(APP_ICON[a.id] || 'house')}<span>${esc(APP_SHORT[a.id] || a.name)}</span>${n ? `<i class="badge">${n}</i>` : ''}</a>`;
   };
   const chat = app('chat');
-  $('#tabbar').innerHTML = `<a class="tab on" href="/" aria-current="page">${icon('house')}<span>Home</span></a>
+  $('#tabbar').innerHTML = `<i class="tab-glider" aria-hidden="true"></i>
+    <a class="tab on" href="/" aria-current="page">${icon('house')}<span>Home</span></a>
     ${tab(app('fuel-logger'))}
-    ${chat ? `<a class="tab tab-mid" href="${esc(chat.path)}" data-app="chat"><span class="mid-ico">${icon('comments')}</span><span>แชต</span><i class="live-dot" ${chatOnline ? '' : 'hidden'}></i></a>` : ''}
+    ${chat ? `<a class="tab" href="${esc(chat.path)}" data-app="chat">${icon('comments')}<span>แชต</span><i class="live-dot" ${chatOnline ? '' : 'hidden'}></i></a>` : ''}
     ${tab(app('finance-app'))}
     <button type="button" class="tab" data-report>${icon('chart-simple')}<span>รายงาน</span></button>`;
+  $('#tabbar').style.setProperty('--i', 0);
 }
+// แถบสีไปอยู่ใต้แท็บ i (ตัวหนังสือขาวตาม) · i = 0 คือ Home
+function markTab(i) {
+  const bar = $('#tabbar');
+  bar.style.setProperty('--i', i);
+  [...bar.querySelectorAll('.tab')].forEach((t, k) => t.classList.toggle('on', k === i));
+}
+// ไปตามแท็บ: แถบสีเลื่อนไปก่อน 180ms แล้วค่อยเปิดหน้า · รายงาน = เปิดหน้าซ้อนแล้วแถบกลับ Home
+function goTab(t) {
+  const tabs = [...$('#tabbar').querySelectorAll('.tab')];
+  const i = tabs.indexOf(t);
+  if (i <= 0) { markTab(0); return; }
+  markTab(i);
+  if (t.matches('[data-report]')) { openReport(); setTimeout(() => markTab(0), 450); return; }
+  setTimeout(() => { location.href = t.getAttribute('href'); }, reduceMotion ? 0 : 180);
+}
+// แตะแท็บ: ใช้ goTab แทนลิงก์ปกติ (ข้ามถ้ากดค้างจนเปิดทางลัดไปแล้ว: pressFired)
+$('#tabbar').addEventListener('click', (e) => {
+  const t = e.target.closest('.tab');
+  if (!t || pressFired) return;
+  e.preventDefault();
+  e.stopPropagation();
+  goTab(t);
+});
+// ลากนิ้วไปตามแถบ (หลักการเดียวกับ dragSelect ใน finance-app/app.js): แถบสีตามนิ้ว ปล่อยที่แท็บไหนไปแท็บนั้น
+(function tabDrag(el) {
+  const START = 6; // ขยับเกินเท่านี้ = ลาก · น้อยกว่า = แตะปกติ
+  let drag = null;
+  let swallow = false;
+  const geo = () => {
+    const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    const n = el.querySelectorAll('.tab').length;
+    return { left: el.getBoundingClientRect().left + el.clientLeft + pad, slot: (el.clientWidth - pad * 2) / 5, n };
+  };
+  el.addEventListener('pointerdown', (e) => { if (!e.button) drag = { id: e.pointerId, x: e.clientX, moved: false }; });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) {
+      if (Math.abs(e.clientX - drag.x) < START) return;
+      drag.moved = true;
+      cancelPress(); // ลากแล้วไม่นับเป็นกดค้างทางลัด
+      el.classList.add('dragging');
+      try { el.setPointerCapture(e.pointerId); } catch { /* ไม่รองรับก็ลากได้ */ }
+    }
+    const { left, slot, n } = geo();
+    const pos = Math.max(0, Math.min(slot * (n - 1), e.clientX - left - slot / 2));
+    el.style.setProperty('--x', `${pos}px`);
+    drag.i = Math.round(pos / slot);
+    markTab(drag.i);
+  });
+  const finish = (go) => {
+    const i = drag?.i ?? 0;
+    el.classList.remove('dragging');
+    el.style.removeProperty('--x');
+    drag = null;
+    if (go) goTab(el.querySelectorAll('.tab')[i]); else markTab(0);
+  };
+  el.addEventListener('pointerup', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) { drag = null; return; }
+    swallow = true;
+    setTimeout(() => { swallow = false; }, 300);
+    finish(true);
+  });
+  el.addEventListener('pointercancel', () => { if (drag?.moved) finish(false); else drag = null; });
+  el.addEventListener('click', (e) => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+})($('#tabbar'));
+// กลับมาหน้านี้ด้วยปุ่มย้อนกลับ (bfcache) → แถบสีกลับ Home
+window.addEventListener('pageshow', () => markTab(0));
 
 /* ---------- Alpha PC (#43): สถานะบอท + usage + ค่าคอม (จาก PC ผ่าน Tailscale: /api/hud · PC เก่ายังไม่มี /hud = ใช้ /api/usage) ---------- */
 // PC ปิด / ไม่ได้ต่อ Tailscale = การ์ดเทา + จุดแดง และแสดงตัวเลขล่าสุดที่จำไว้ (ถ้ามี)
@@ -247,7 +319,28 @@ function pcRing(v, label, txt) {
     <circle cx="23" cy="23" r="${r}" class="val${p >= 85 ? ' hot' : ''}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 23 23)"/>
     <text x="23" y="24">${esc(txt)}</text></svg><small>${esc(label)}</small></span>`;
 }
+// การ์ด Usage แยก (เกจครึ่งวง Weekly / Session 5 ชม.) · กลับมา 📌 3 ธ.ค. 2026 (เดิมถูกรวมเข้า Alpha PC ตอน #43) · ข้อมูลเดียวกัน (hub.usage)
+const ARC = 'M14 58A46 46 0 0 1 106 58';
+function gauge(el, name, w, ico) {
+  const pct = Math.max(0, Math.min(100, Math.round(Number(w?.pct) || 0)));
+  const reset = w?.resetsAt ? new Date(w.resetsAt) : null;
+  const when = reset && isFinite(reset) ? (reset - Date.now() < 86400000 ? `รีเซ็ต ${reset.toTimeString().slice(0, 5)}` : `รีเซ็ต ${TH_DAYS[reset.getDay()]} ${reset.getDate()}`) : '';
+  el.innerHTML = `<svg class="arc" viewBox="0 0 120 64" aria-hidden="true"><path class="track" d="${ARC}"/><path class="val" d="${ARC}" style="stroke-dashoffset:${(145 - (145 * pct) / 100).toFixed(1)}"/></svg>
+    <span class="g-ico">${icon(ico)}</span><b>${esc(name)}</b><small>ใช้ไป ${pct}%${when ? ` · ${esc(when)}` : ''}</small>`;
+  el.setAttribute('aria-label', `${name} ใช้ไป ${pct}%`);
+}
+function renderGauges() {
+  const show = !!(usage?.week || usage?.fiveHour);
+  $('#gaugeSec').hidden = !show;
+  if (!show) return;
+  gauge($('#gWeek'), 'Weekly', usage.week, 'bolt');
+  gauge($('#gFive'), 'Session 5 ชม.', usage.fiveHour, 'clock');
+  const reset = usage.week?.resetsAt ? new Date(usage.week.resetsAt) : null;
+  const days = reset && isFinite(reset) ? Math.max(0, Math.ceil((reset - Date.now()) / 86400000)) : null;
+  $('#gaugeReset').textContent = !chatOnline && usage.at ? `ข้อมูลเมื่อ ${ago(usage.at)}` : days != null ? `รีเซ็ตใน ${days} วัน` : '';
+}
 function renderUsage() {
+  renderGauges();
   $('#chatDot').hidden = !chatOnline;
   const show = !!(usage?.week || usage?.fiveHour || hud);
   $('#usage').hidden = !show;
@@ -1236,6 +1329,137 @@ document.addEventListener('scroll', cancelPress, true);
 // กดค้างจนเปิดทางลัดแล้ว ไม่ต้องเปิดหน้าแอปซ้ำ
 document.addEventListener('click', (e) => { if (pressFired && e.target.closest('a.app, a.tab')) { e.preventDefault(); e.stopPropagation(); pressFired = false; } }, true);
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('a.app, a.tab')) e.preventDefault(); });
+
+/* ---------- จัดหน้า: ลากเรียง/ซ่อน widget หน้าแรก 📌 3 ธ.ค. 2026 ---------- */
+// widget = <section data-w="…"> ใน #board (index.html) · เข้าโหมด: กดค้างการ์ด 0.5 วิ หรือปุ่ม "จัดหน้า" ท้ายหน้า
+// ลากที่ปุ่ม ⋮⋮ (ใช้ได้ทั้งนิ้วและเมาส์) · ปุ่มตา = ซ่อน/โชว์ · กด "เสร็จ" = จำใน localStorage hub.widgets {order, off}
+// section ที่ยังไม่มีข้อมูล (attribute hidden) ยังซ่อนตามเดิม ตำแหน่งจำไว้ให้ · widget ใหม่ที่ยังไม่อยู่ในลำดับ → ต่อท้าย
+const Widgets = (() => {
+  const KEY = 'hub.widgets';
+  const board = $('#board');
+  const home = $('#home');
+  const scroller = $('#homeScroll');
+  const DEFAULT = $$('#board > [data-w]').map((s) => s.dataset.w);
+  const SVG = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const GRIP = SVG('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.4"/>');
+  const EYE = SVG('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+  const EYE_OFF = SVG('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/>');
+  const sec = (id) => board.querySelector(`:scope > [data-w="${id}"]`);
+  const editing = () => home.classList.contains('editing');
+
+  function apply({ order = DEFAULT, off = [] } = store.get(KEY, {})) {
+    const ids = order.filter((id) => sec(id));
+    DEFAULT.forEach((id) => { if (!ids.includes(id)) ids.push(id); });
+    ids.forEach((id) => { const s = sec(id); board.append(s); s.classList.toggle('w-off', off.includes(id)); });
+  }
+  const current = () => ({
+    order: $$('#board > [data-w]').map((s) => s.dataset.w),
+    off: $$('#board > [data-w].w-off').map((s) => s.dataset.w),
+  });
+  function paintTools() {
+    $$('#board > [data-w]').forEach((s) => {
+      let t = s.querySelector(':scope > .w-tools');
+      if (!editing()) { t?.remove(); return; }
+      if (!t) { t = document.createElement('div'); t.className = 'w-tools'; s.append(t); }
+      const off = s.classList.contains('w-off');
+      t.innerHTML = `<button type="button" class="w-eye" aria-label="${off ? 'โชว์' : 'ซ่อน'}การ์ดนี้">${off ? EYE_OFF : EYE}</button>
+        <button type="button" class="w-grip" aria-label="ลากเพื่อเรียง">${GRIP}</button>`;
+    });
+  }
+  function setEdit(on) {
+    home.classList.toggle('editing', on);
+    $('#boardBar').hidden = !on;
+    paintTools();
+    if (on) navigator.vibrate?.(12); else store.set(KEY, current());
+  }
+
+  // ซ่อน/โชว์ · ปุ่มแถบล่าง
+  board.addEventListener('click', (e) => {
+    const eye = e.target.closest('.w-eye');
+    if (!eye) return;
+    eye.closest('[data-w]').classList.toggle('w-off');
+    paintTools();
+  });
+  $('#boardEdit').addEventListener('click', () => setEdit(true));
+  $('#boardDone').addEventListener('click', () => setEdit(false));
+  $('#boardReset').addEventListener('click', () => { apply({ order: DEFAULT, off: [] }); paintTools(); });
+
+  // กดค้างการ์ด 0.5 วิ = เข้าโหมดจัดหน้า (ขยับนิ้วเกิน 8px = กำลังเลื่อนหน้า → ยกเลิก)
+  let lp = null;
+  let lpFired = false;
+  const lpCancel = () => { clearTimeout(lp?.t); lp = null; };
+  board.addEventListener('pointerdown', (e) => {
+    lpFired = false;
+    if (editing() || e.button || !e.target.closest('[data-w]')) return;
+    lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; lpFired = true; setEdit(true); }, 500) };
+  });
+  board.addEventListener('pointermove', (e) => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) lpCancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => board.addEventListener(ev, lpCancel));
+  scroller.addEventListener('scroll', lpCancel, { passive: true });
+  // นิ้วที่กดค้างจนเข้าโหมดแล้ว ปล่อยมาไม่ต้องเปิดการ์ด
+  board.addEventListener('click', (e) => { if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  board.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ลากเรียง: การ์ดลอยตามนิ้ว (position:fixed) · กรอบเส้นประบอกตำแหน่งที่จะวาง · ชิดขอบจอ = เลื่อนหน้าเอง
+  let drag = null;
+  board.addEventListener('pointerdown', (e) => {
+    const g = e.target.closest('.w-grip');
+    if (!g || !editing()) return;
+    e.preventDefault();
+    const s = g.closest('[data-w]');
+    const r = s.getBoundingClientRect();
+    const ph = document.createElement('div');
+    ph.className = 'w-ph';
+    ph.style.height = `${r.height}px`;
+    s.after(ph);
+    Object.assign(s.style, { width: `${r.width}px`, left: `${r.left}px`, top: `${r.top}px` });
+    s.classList.add('w-drag');
+    drag = { s, ph, dy: e.clientY - r.top, y: e.clientY, id: e.pointerId };
+    try { g.setPointerCapture(e.pointerId); } catch { /* ไม่รองรับก็ลากได้ */ }
+    navigator.vibrate?.(8);
+    requestAnimationFrame(autoScroll);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.y = e.clientY;
+    drag.s.style.top = `${e.clientY - drag.dy}px`;
+    place();
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { s, ph } = drag;
+    drag = null;
+    ph.replaceWith(s);
+    s.classList.remove('w-drag');
+    s.removeAttribute('style');
+  };
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+  // ย้ายกรอบเส้นประไปก่อนการ์ดตัวแรกที่จุดกึ่งกลางอยู่ต่ำกว่านิ้ว · การ์ดที่ขยับเลื่อนแบบนุ่ม (FLIP)
+  function place() {
+    const items = $$('#board > [data-w]:not(.w-drag)').filter((w) => w.offsetHeight);
+    const ref = items.find((w) => { const r = w.getBoundingClientRect(); return drag.y < r.top + r.height / 2; }) || null;
+    if (ref ? ref.previousElementSibling === drag.ph : !items.some((w) => w.compareDocumentPosition(drag.ph) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+    const before = new Map(items.map((w) => [w, w.getBoundingClientRect().top]));
+    if (ref) board.insertBefore(drag.ph, ref); else board.append(drag.ph);
+    if (reduceMotion) return;
+    items.forEach((w) => {
+      const d = before.get(w) - w.getBoundingClientRect().top;
+      if (d) w.animate([{ translate: `0 ${d}px` }, { translate: '0 0' }], { duration: 240, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    });
+  }
+  function autoScroll() {
+    if (!drag) return;
+    const edge = 90;
+    const H = innerHeight;
+    const v = drag.y < edge ? -(edge - drag.y) / 6 : drag.y > H - edge ? (drag.y - (H - edge)) / 6 : 0;
+    if (v) { scroller.scrollTop += v; place(); }
+    requestAnimationFrame(autoScroll);
+  }
+
+  apply();
+  return { apply, setEdit };
+})();
 
 /* ---------- เปลี่ยนหน้าให้สมูท ---------- */
 // ชื่อแอปบนการ์ดที่กดเท่านั้นที่ได้ view-transition-name (ห้ามซ้ำในหน้า) แล้วเลื่อนไปเป็นหัวข้อของแอป

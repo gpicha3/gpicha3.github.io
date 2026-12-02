@@ -39,6 +39,8 @@ PC (repo alpha `ops/api.ts`) อนุญาตให้ origin `https://gpicha3
 
 **Tasks** 📌 (30 พ.ย. 2026): `tasks/index.html` ฝัง iframe ของ PC `app/tasks.html` (ก๊อปโครงจาก `/chat/` · ส่ง `?hub=dark|light` และ `?tab=` ต่อให้) ·
 กล่อง "งานวันนี้ (Tasks)" หน้าแรก = `hub.js` → `loadTasks/renderTasks` อ่าน `/api/items/today` · cache `hub.tasks` (PC ปิด = แสดงอันล่าสุด + "ข้อมูลเมื่อ") · งานหมวดเงิน PC ส่งมาแค่จำนวน ไม่ส่งชื่อ
+**แถบเมนู + จัดหน้า** 📌 (3 ธ.ค. 2026): แถบล่าง = กระจกลอยแบบ finance-app (5 แท็บเท่ากัน แชตไม่ยกสูง · `.tab-glider` ไล่ม่วง→ชมพู · ลากนิ้วเลือกแท็บได้) → `hub.js` renderTabbar/markTab/goTab/tabDrag · CSS ใน soft.css ·
+widget หน้าแรก = `<section data-w>` ใน `#board` · กดค้าง 0.5 วิ หรือปุ่ม "จัดหน้า" ท้ายหน้า → ลาก ⋮⋮ เรียง / ปุ่มตา ซ่อน → `hub.js` Widgets · จำใน `hub.widgets` {order, off} · การ์ด Usage (เกจ Weekly/5 ชม. `#gaugeSec`) กลับมาเป็น widget แยกจาก Alpha PC (ข้อมูลเดียวกัน `hub.usage`)
 **Pages** 📌 (2 ธ.ค. 2026): `pages/index.html` ฝัง iframe ของ PC `app/pages/` (หน้ารวมจาก `pages.json` · โครงเดียวกับ `/tasks/` · `?p=<ไฟล์>.html` เปิดหน้านั้นตรงๆ · ต่อ `?hub=` + `&t=` กันแคช) · การ์ด "หน้าที่บอททำ (Pages)" หน้าแรก = `#pageSec` ใน index.html (ลิงก์คงที่ ไม่ได้ดึงข้อมูล) · CSS `.pages-card` ใน soft.css
 จุดเขียว "Alpha Online" / ปุ่มแชต = เรียก `/api/usage` สำเร็จ
 

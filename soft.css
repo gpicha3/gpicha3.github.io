@@ -169,20 +169,56 @@ svg.fa { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .offline-card .pill { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
 .log-pending { margin: 0 auto; }
 
-/* แถบเมนูล่าง: ไอคอน + ชื่อ · แชตอยู่กลาง ยกสูง */
-.tabbar { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-around;
-  padding: 10px max(10px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(10px, env(safe-area-inset-left));
-  background: var(--tab-bg); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border-top: 1px solid var(--line); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 30px -18px rgba(30, 27, 75, .25); }
-.tab { position: relative; flex: 1; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--dim); -webkit-touch-callout: none; user-select: none; transition: transform .2s var(--spring); }
+/* แถบเมนูกระจกลอย (แบบ finance-app: .tabs + .tab-glider + ลากเลือก) · 5 แท็บเท่ากัน แชตเป็นแท็บธรรมดา 📌 3 ธ.ค. 2026
+   แถบสีไล่ม่วง→ชมพูเลื่อนไปใต้แท็บที่เลือก (--i) · ลากนิ้วไปตามแถบ = แถบสีตามนิ้ว (--x) ปล่อยที่ไหนไปแท็บนั้น (hub.js → tabDrag) */
+:root { --nav-bg: rgba(255, 255, 255, .78); --nav-fg: #3a3a40; --nav-edge: rgba(255, 255, 255, .9); --nav-shadow: 0 12px 30px rgba(20, 30, 60, .2); --vi: #8B7CF8; --pk: #EC4899; }
+:root[data-alpha-mode="dark"] { --nav-bg: rgba(8, 8, 10, .8); --nav-fg: #c9c9cf; --nav-edge: rgba(255, 255, 255, .14); --nav-shadow: 0 12px 30px rgba(0, 0, 0, .45); --vi: #b48cff; --pk: #ff5fbf; }
+.tabbar { --i: 0; position: fixed; z-index: 8; left: 50%; transform: translateX(-50%); width: min(100% - 32px, 520px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--nav-bg); border: 1px solid var(--nav-edge); border-radius: 30px; padding: 5px;
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: var(--nav-shadow), inset 0 1px 0 var(--nav-edge); touch-action: none; transition: transform .4s var(--spring), opacity .25s; }
+.tab-glider { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 55%), linear-gradient(135deg, var(--vi), var(--pk));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px color-mix(in srgb, var(--vi) 40%, transparent);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .42s cubic-bezier(.3, 1.45, .5, 1); }
+/* ระหว่างลาก: แถบขยายและโปร่งขึ้นเหมือนหยดกระจกใต้นิ้ว แล้วเด้งเข้าที่เมื่อปล่อย */
+.tabbar.dragging .tab-glider { transform: translateX(var(--x, 0)) scale(1.07, 1.14); transition: transform .1s ease-out, background .2s;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .34), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--vi) 72%, transparent), color-mix(in srgb, var(--pk) 72%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px color-mix(in srgb, var(--vi) 45%, transparent); }
+.tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 24px;
+  color: var(--nav-fg); font-size: 11px; font-weight: 500; line-height: 1.2; text-align: center; -webkit-touch-callout: none; user-select: none; transition: color .25s, transform .2s var(--spring); }
 .tab svg.fa { font-size: 20px; }
-.tab.on { color: var(--brand); }
-.tab:active, .tab.pressing { transform: scale(.9); }
-.tab .badge { position: absolute; top: -5px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--pink); color: #fff; font-size: 9.5px; font-weight: 700; line-height: 12px; text-align: center; border: 2px solid var(--bg); }
-.tab-mid { margin-top: -30px; }
-.mid-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(140deg, #8B7CF8, var(--brand) 55%, #3F35A8); box-shadow: 0 10px 22px -6px var(--brand), 0 0 0 5px var(--bg); }
-.mid-ico svg.fa { font-size: 22px; }
-.tab-mid .live-dot { position: absolute; top: 2px; left: calc(50% + 17px); width: 13px; height: 13px; border: 2.5px solid var(--bg); box-shadow: none; }
+.tab.on { color: #fff; font-weight: 600; }
+.tab:active, .tab.pressing { transform: scale(.92); }
+.tab .badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--pink); color: #fff; font-size: 9.5px; font-weight: 700; line-height: 16px; text-align: center; font-style: normal; }
+.tab .live-dot { position: absolute; top: 7px; left: calc(50% + 8px); width: 8px; height: 8px; box-shadow: none; }
+
+/* ---------- จัดหน้า: ลากเรียง/ซ่อน widget (hub.js → Widgets) ---------- */
+.board { display: flex; flex-direction: column; gap: 18px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.board > [data-w] { position: relative; }
+.board > .w-off { display: none; }
+.board-edit { align-self: center; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; color: var(--dim); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.w-tools { position: absolute; z-index: 3; top: -6px; right: 0; display: flex; gap: 6px; }
+.w-tools button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--lav); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.w-tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.w-tools .w-grip { touch-action: none; cursor: grab; }
+.editing .board > .w-off { display: block; opacity: .4; }
+.editing .board > [data-w] { animation: w-wobble .32s ease-in-out infinite alternate; }
+.editing .board > [data-w]:nth-child(2n) { animation-delay: -.16s; }
+.editing .board > [data-w] > :not(.w-tools) { pointer-events: none; }
+.editing .board-edit { visibility: hidden; }
+.editing .tabbar { transform: translate(-50%, 160%); opacity: 0; }
+@keyframes w-wobble { from { transform: rotate(-.4deg); } to { transform: rotate(.4deg); } }
+.board > .w-drag { position: fixed; z-index: 30; margin: 0; animation: none !important; pointer-events: none; transform: scale(1.03); filter: drop-shadow(0 24px 30px rgba(30, 27, 75, .3)); transition: transform .2s var(--spring); }
+.w-ph { border-radius: 24px; border: 2px dashed color-mix(in srgb, var(--brand) 45%, transparent); background: color-mix(in srgb, var(--brand) 6%, transparent); }
+.board-bar { position: fixed; z-index: 12; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 6px 6px 6px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--ink);
+  background: var(--nav-bg); border: 1px solid var(--nav-edge); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); box-shadow: var(--nav-shadow), inset 0 1px 0 var(--nav-edge); }
+.board-bar button { height: 34px; padding: 0 14px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+.board-bar .reset { color: var(--lav); }
+.board-bar .done { color: #fff; background: linear-gradient(135deg, var(--vi), var(--pk)); }
+@media (prefers-reduced-motion: reduce) { .editing .board > [data-w] { animation: none; } }
 
 /* ---------- หน้าซ้อน: รายงาน · ตั้งค่า · รายการรอส่ง ---------- */
 .overlay { background: var(--mesh); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }

@@ -72,7 +72,11 @@
 
       <h1 class="hello" id="hello"></h1>
 
+      <!-- widget หน้าแรก: ลากเรียง/ซ่อนได้ (กดค้าง หรือปุ่ม "จัดหน้า") · ลำดับจำใน hub.widgets · hub.js → Widgets
+           section ไหนมี data-w = widget · เพิ่ม widget ใหม่: ใส่ data-w + ชื่อใน W_NAMES (hub.js) -->
+      <div class="board" id="board">
       <!-- สรุปประจำวัน: แตะแล้วเปิดข้อความเต็ม -->
+      <section data-w="brief">
       <button type="button" class="brief" id="brief" aria-haspopup="dialog">
         <span class="brief-text">
           <span class="pill-tag"><i></i>สรุปประจำวัน • Daily Brief</span>
@@ -82,15 +86,16 @@
         </span>
         <span id="briefBot"></span>
       </button>
+      </section>
 
       <!-- งานวันนี้จาก PC (/api/items/today) · แตะ = เปิด /tasks/ แท็บ Today · hub.js → loadTasks -->
-      <section id="taskSec" hidden>
+      <section id="taskSec" data-w="tasks" hidden>
         <div class="sec-head"><h3>งานวันนี้ (Tasks)</h3><span id="taskMeta"></span></div>
         <a class="card tasks-card" id="taskCard" href="/tasks/?tab=today" style="margin-top:18px"></a>
       </section>
 
       <!-- Pages: หน้าที่บอททำ (PC app/pages/ · pages.json) · แตะ = /pages/ (iframe) -->
-      <section id="pageSec">
+      <section id="pageSec" data-w="pages">
         <div class="sec-head"><h3>หน้าที่บอททำ (Pages)</h3><span>แผน · ตาราง · สรุป</span></div>
         <a class="card pages-card" href="/pages/" style="margin-top:18px">
           <img src="/pages/icon.svg" alt="" width="40" height="40">
@@ -100,20 +105,37 @@
       </section>
 
       <!-- Alpha PC (#43): สถานะบอท + usage + ค่าคอม จาก PC (/api/hud) · ปุ่มแยก → /hud/ (HUD มือถือ) -->
-      <section id="usage" hidden>
+      <section id="usage" data-w="pc" hidden>
         <div class="sec-head"><h3>Alpha PC</h3><span id="usageReset"></span></div>
         <div class="card pcw" id="pcw" style="margin-top:18px"></div>
       </section>
 
-      <section id="alertSec" hidden>
+      <!-- Usage ของบอท (เกจ Weekly / Session 5 ชม.) · ข้อมูลเดียวกับ Alpha PC (hub.usage) · hub.js → renderGauges -->
+      <section id="gaugeSec" data-w="usage" hidden>
+        <div class="sec-head"><h3>การใช้งานสัปดาห์นี้ (Usage)</h3><span id="gaugeReset"></span></div>
+        <div class="gauges" style="margin-top:18px">
+          <div class="card gauge" id="gWeek" style="--c:var(--brand)"></div>
+          <div class="card gauge" id="gFive" style="--c:var(--pink)"></div>
+        </div>
+      </section>
+
+      <section id="alertSec" data-w="alerts" hidden>
         <div class="sec-head"><h3>แจ้งเตือน</h3><span id="alertCount"></span></div>
         <div class="alerts" id="alerts" aria-live="polite" style="margin-top:18px"></div>
       </section>
+      </div>
+      <button type="button" class="board-edit" id="boardEdit">จัดหน้า · ลากเรียง/ซ่อนการ์ด</button>
       <div id="offline"></div>
       <button type="button" class="log-pending" id="logPending" hidden></button>
     </div>
 
     <nav class="tabbar" id="tabbar" aria-label="เมนู"></nav>
+    <!-- โหมดจัดหน้า (Widgets ใน hub.js) -->
+    <div class="board-bar" id="boardBar" hidden>
+      <span>ลาก ⋮⋮ เพื่อเรียง · แตะตา = ซ่อน</span>
+      <button type="button" class="reset" id="boardReset">คืนค่าเดิม</button>
+      <button type="button" class="done" id="boardDone">เสร็จ</button>
+    </div>
   </main>
 
   <!-- สรุปประจำวันแบบเต็ม: พื้นหลังเบลอ การ์ดกลางจอ ตัวละครด้านบน -->
