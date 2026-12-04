@@ -117,7 +117,7 @@
       <!-- Alpha PC (#43): สถานะบอท + usage + ค่าคอม จาก PC (/api/hud) · ปุ่มแยก → /hud/ (HUD มือถือ) -->
       <section id="usage" data-w="pc" hidden>
         <div class="sec-head"><h3>Alpha PC</h3><span id="usageReset"></span></div>
-        <div class="card pcw" id="pcw" style="margin-top:18px"></div>
+        <a class="card c4-pc" id="pcw" href="/hud/" style="margin-top:18px"></a>
       </section>
 
       <!-- Usage ของบอท (เกจ Weekly / Session 5 ชม.) · ข้อมูลเดียวกับ Alpha PC (hub.usage) · hub.js → renderGauges -->
@@ -133,9 +133,9 @@
       <section data-w="more" id="moreSec">
         <div class="sec-head"><h3>More</h3></div>
         <div class="c4-row" style="margin-top:18px">
+          <button type="button" class="card" id="moreReport"><span class="c4-ic" style="background:var(--ic-a)" id="moreIcReport"></span><b id="moreAlerts">Report</b><span id="moreAlertsSub">รายงาน</span></button>
           <a class="card" href="/pages/"><span class="c4-ic" style="background:var(--ic-c)" id="moreIcPages"></span><b>Pages</b><span>แผน · ตาราง · สรุป</span></a>
           <a class="card" href="/tasks/"><span class="c4-ic" style="background:var(--ic-b)" id="moreIcTasks"></span><b id="moreTasks">Tasks</b><span>All tasks</span></a>
-          <button type="button" class="card" id="moreReport"><span class="c4-ic" style="background:var(--ic-a)" id="moreIcReport"></span><b id="moreAlerts">Report</b><span id="moreAlertsSub">รายงาน</span></button>
         </div>
       </section>
       <section id="alertSec" data-w="alerts" hidden>

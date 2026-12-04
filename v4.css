@@ -187,7 +187,7 @@ body { font-family: var(--font); }
 .sync .hud-skip { position: static; margin-top: 0; padding: 8px 16px; background: none; border: 0; font-size: 13px; letter-spacing: .02em; }
 
 /* รายงาน แบบ mock (5 ธ.ค. 2026): หัว "รายงานวันนี้" + การ์ดทีละเรื่อง (hub.js → renderReport) */
-.report .rp-title { visibility: hidden; }
+.report .rp-title { visibility: visible; }
 .rp-body { color: var(--ink); font-size: 15px; line-height: 1.55; }
 .rp4-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
 .rp4-head small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); margin-top: 2px; }
@@ -201,3 +201,39 @@ body { font-family: var(--font); }
 a.rp4-card:active, .rp4-sub:active { transform: scale(.98); }
 .report .rp-body { background: none; border: 0; box-shadow: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; min-height: 0; margin-top: 12px; }
 .rp4-card .rp-line b, .rp4-card .rp-line { color: var(--ink); }
+
+/* ---------- รอบ 4 (5 ธ.ค. 2026): Alpha PC · More · รายงาน แบบ mock ---------- */
+#taskSec, #pageSec, #gaugeSec, #alertSec, #boardEdit { display: none !important; }
+.c4-pc { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--ink); text-decoration: none; }
+.c4-pc .c4-pc-bot { flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
+.c4-pc .c4-pc-bot .bot, .c4-pc .c4-pc-bot svg { width: 56px; height: 56px; }
+.c4-pc .sp { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.c4-pc .sp b { font-size: 18px; font-weight: 700; }
+.c4-pc .sp span { font-size: 13.5px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+.c4-pc .sp span i { width: 8px; height: 8px; border-radius: 50%; background: var(--gr, #3FB37F); flex: none; }
+.c4-pc.working .sp span i { background: #E59A0B; } .c4-pc.waiting .sp span i { background: #E59A0B; } .c4-pc.offline .sp span i { background: var(--dim); }
+.c4-pc > svg { flex: none; width: 14px; height: 14px; color: var(--dim); }
+.c4-pc:active { transform: scale(.98); }
+/* หัวรายงาน: ตัวละคร · "รายงานวันนี้" · Alpha · อัปเดต · ปุ่มเสียง */
+.report .rp-title b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.report .rp-title small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); }
+.rp4-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gr, #3FB37F); }
+.rp4-dot.bad { background: #E59A0B; }
+.rp4-card .c4-k { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; }
+.rp4-card .c4-k .c4-pill { margin-left: auto; }
+.rp4-row { display: flex; align-items: center; gap: 12px; }
+.rp4-row .sp { flex: 1; display: flex; flex-direction: column; }
+.rp4-row small, .rp4-note { font-size: 13px; color: var(--dim); }
+.rp4-mid { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rp4-mid em { font-style: normal; font-weight: 500; color: var(--dim); font-size: 18px; }
+.rp4-ring { flex: none; }
+.rp4-ring circle { fill: none; }
+.rp4-ring .bg { stroke: var(--line); }
+.rp4-ring .fg { stroke: var(--sec, var(--brand)); stroke-linecap: round; }
+.rp4-ring.bad .fg { stroke: #E5484D; }
+.rp4-li { display: flex; align-items: center; gap: 10px; padding: 10px 0 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.rp4-li .t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; }
+.rp4-li .t small { font-size: 12.5px; color: var(--dim); font-weight: 400; }
+.rp4-li b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rp4-p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.rp4-card.flat { opacity: .75; box-shadow: none; }

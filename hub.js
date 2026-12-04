@@ -193,10 +193,13 @@ function offlineRow(a, title, sub) {
 // ตัวเลขชมพู = แจ้งเตือนด่วน/ใกล้ถึงของแอปนั้น · จุดเขียวที่แชต = PC ออนไลน์
 // More (v4): จำนวนงานทั้งหมด · เรื่องที่ต้องดู (แจ้งเตือน)
 function renderMore(alerts = allAlerts()) {
-  if (!$('#moreIcPages').firstChild) { $('#moreIcPages').innerHTML = icon('house'); $('#moreIcTasks').innerHTML = icon('chart-simple'); $('#moreIcReport').innerHTML = icon('clock'); }
+  if (!$('#moreIcPages').firstChild) { $('#moreIcPages').innerHTML = icon('house'); $('#moreIcTasks').innerHTML = icon('chart-simple'); $('#moreIcReport').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'; }
   $('#moreTasks').textContent = tasks?.total != null ? String(tasks.total) : 'Tasks';
-  $('#moreAlerts').textContent = alerts.length ? String(alerts.length) : 'Report';
-  $('#moreAlertsSub').textContent = alerts.length ? 'เรื่องที่ต้องดู' : 'รายงาน';
+  const top = alerts.filter((a) => a.level !== 'info')[0] || alerts[0];
+  const m = top ? String(top.text).match(/฿[\d,.]+/) : null;
+  $('#moreAlerts').textContent = top ? (m ? m[0] : String(alerts.length)) : '0';
+  $('#moreAlertsSub').textContent = top ? String(top.text).replace(m ? m[0] : '', '').replace(/\s*·\s*$/, '').trim() : 'ไม่มีแจ้งเตือน';
+  $('#moreReport').dataset.link = top ? (top.link || top.app?.path || '') : '';
 }
 function renderTabbar(alerts = allAlerts()) {
   const count = (id) => alerts.filter((a) => a.app.id === id && a.level !== 'info').length;
@@ -363,22 +366,19 @@ function renderUsage() {
   const room = hud?.room || 'general';
   const [tag, sub] = PC_STATE[st] || PC_STATE.idle;
   const pc = chatOnline ? hud?.pc : null;
-  const bar = (name, w) => { const p = Math.max(0, Math.min(100, Math.round(Number(w?.pct) || 0)));
-    return `<span class="pcw-u"><i>${name}</i><span class="trk"><b style="width:${p}%"></b></span><em>${p}%</em></span>`; };
-  const ramPct = pc?.ram ? Math.round(pc.ram.used / pc.ram.total * 100) : 0;
-  const disk = pc?.disks?.[0];
+  // v4 (#88 · 5 ธ.ค. 2026) แบบ mock: การ์ดเตี้ยแถวเดียว แตะ = HUD เต็มจอ
+  const ramPct = pc?.ram ? Math.round(pc.ram.used / pc.ram.total * 100) : null;
+  const who = PC_WHO[room] || room;
+  const doing = { idle: `${who} is ready`, working: `${who} is working`, waiting: `${who} is waiting at the PC`, offline: 'Alpha PC is offline' }[st] || `${who} is ready`;
+  const hw = pc ? [pc.cpu?.pct != null ? `CPU ${Math.round(pc.cpu.pct)}%` : '', ramPct != null ? `RAM ${ramPct}%` : '', pc.gpu?.temp != null ? `${pc.gpu.temp}°` : ''].filter(Boolean).join(' · ')
+    : !chatOnline && (hud?.at || usage?.at) ? `ข้อมูลเมื่อ ${ago(hud?.at || usage.at)}` : sub;
   const card = $('#pcw');
-  card.className = `card pcw ${st}`;
-  card.innerHTML = `<span class="pcw-head"><span class="pcw-bot">${Char.bot(room, charCfg)}<i class="pcw-dot"></i></span>
-      <span class="pcw-who"><b>${esc(PC_WHO[room] || room)}</b><small>${esc(sub)}${!chatOnline && (hud?.at || usage?.at) ? ` · ข้อมูลเมื่อ ${esc(ago(hud?.at || usage.at))}` : ''}</small></span>
-      <span class="pcw-pill"><i></i>${tag}</span></span>
-    <span class="pcw-usage">${bar('5H', usage?.fiveHour)}${bar('WEEK', usage?.week)}</span>
-    ${pc ? `<span class="pcw-hw">${pcRing(pc.cpu?.pct, 'CPU', pc.cpu?.pct ?? '–')}${pcRing(ramPct, 'RAM', ramPct)}${pcRing(pc.gpu?.util, 'GPU', pc.gpu?.util ?? '–')}${pcRing(pc.gpu?.temp, 'TEMP', pc.gpu ? pc.gpu.temp + '°' : '–')}</span>` : ''}
-    ${pc && disk ? `<span class="pcw-disk"><i>${esc(disk.name)} ${Math.round(disk.used / disk.total * 100)}%</i><span class="trk"><b style="width:${Math.round(disk.used / disk.total * 100)}%"></b></span><i>5H รีเซ็ต ${esc(resetText(usage?.fiveHour))}</i></span>` : ''}
-    <a class="pcw-open" href="/hud/">เปิด HUD เต็มจอ ${CHEV}</a>`;
+  card.className = `card c4-pc ${st}`;
+  card.setAttribute('href', '/hud/');
+  card.innerHTML = `<span class="c4-pc-bot">${Char.bot(room, charCfg)}</span><span class="sp"><b>${esc(doing)}</b><span><i></i>${esc(hw)}</span></span>${icon('chevron-right')}`;
   const reset = usage?.week?.resetsAt ? new Date(usage.week.resetsAt) : null;
   const days = reset && isFinite(reset) ? Math.max(0, Math.ceil((reset - Date.now()) / 86400000)) : null;
-  $('#usageReset').textContent = days != null ? `week รีเซ็ตใน ${days} วัน` : '';
+  $('#usageReset').textContent = '';
 }
 
 /* ---------- งานวันนี้ (จาก PC: /api/items/today → กล่อง Tasks) ---------- */
@@ -732,26 +732,64 @@ function rpKind(l) {
   if (l.app) return [l.app.id === 'fuel-logger' ? 'gas-pump' : l.app.id === 'finance-app' ? 'wallet' : 'bolt', 'b', l.app.name];
   return ['clock', 'a', 'สรุป'];
 }
+const RSVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RIC = {
+  food: RSVG('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>'),
+  card: RSVG('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+  car: RSVG('<path d="M5 16l1.5-5.2A2 2 0 0 1 8.4 9.3h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3.5" y="15" width="17" height="4.5" rx="1.5"/>'),
+  tasks: RSVG('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'),
+  link: RSVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+};
+function rpRing(p, size = 64, w = 8) {
+  const r = (size - w) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p || 0));
+  return `<svg class="rp4-ring${p > 1 ? ' bad' : ''}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" class="bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" class="fg" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+}
 function renderReport() {
   const anyError = Object.values(results).some((r) => r.status === 'error');
-  $('#rpState').textContent = syncing ? 'SYNCING' : anyError ? 'PARTIAL' : 'ONLINE';
   const ts = syncedAt || new Date();
-  const lines = reportLines();
+  const lines = reportLines(); // ใช้อ่านออกเสียง + คำแซวของ Alpha
+  $('.rp-title b', $('#report')).textContent = 'รายงานวันนี้';
+  $('#rpState').innerHTML = `<i class="rp4-dot${anyError ? ' bad' : ''}"></i>Alpha · ${syncing ? 'กำลังอัปเดต…' : `อัปเดต ${clock(ts).slice(0, 5)}`}`;
+  const app = (id) => APPS.find((a) => a.id === id);
+  const fin = results['finance-app']?.status !== 'setup' ? results['finance-app']?.summary : null;
+  const fuel = results['fuel-logger']?.status !== 'setup' ? results['fuel-logger']?.summary : null;
+  const head = (ic, v, name, pill = '') => `<span class="c4-k"><span class="c4-ic" style="background:var(--ic-${v})">${ic}</span>${esc(name)}${pill}</span>`;
   const cards = [];
-  lines.forEach((l, i) => {
-    if (l.sub) { cards.at(-1)?.subs.push([l, i]); return; }
-    cards.push({ l, i, subs: [] });
-  });
-  const txt = (l) => l.html.replace(/^&gt; /, '').replace(/ <span class="go">▾<\/span>$/, '');
-  $('#rpBody').innerHTML = `<div class="rp4-head"><h2>รายงานวันนี้</h2><small><i></i>Alpha · อัปเดต ${clock(ts).slice(0, 5)}${syncing ? ' · กำลังโหลด…' : ''}</small></div>
-    <p class="rp4-hello">${esc(M.report.intro(greeting()))}</p>
-    ${cards.map(({ l, i, subs }) => {
-      const [ic, v, name] = rpKind(l);
-      const body = `<span class="c4-k"><span class="c4-ic" style="background:var(--ic-${v})">${icon(ic)}</span>${esc(name)}</span>
-        <span class="rp-line tx" data-i="${i}">${txt(l)}</span>
-        ${subs.map(([s, k]) => `<a class="rp4-sub" href="${esc(s.link || '#')}" data-i="${k}"><span>${s.html.replace(/^<span class="go">└<\/span> /, '')}</span>${icon('chevron-right')}</a>`).join('')}`;
-      return l.link ? `<a class="card rp4-card" href="${esc(l.link)}">${body}</a>` : `<div class="card rp4-card">${body}</div>`;
-    }).join('')}`;
+  if (fin?.facts) {
+    const f = fin.facts;
+    const p = f.foodBudget ? f.foodActual / f.foodBudget : 0;
+    const over = f.over > 0;
+    cards.push(`<a class="card rp4-card" href="${esc(app('finance-app')?.path || '#')}">${head(RIC.food, 'a', 'ค่ากิน', `<span class="c4-pill${over || f.foodOver > 0 ? ' bad' : ''}">${over ? 'เกินงบ' : f.foodOver > 0 ? 'เกินงบค่ากิน' : 'ตามแผน'}</span>`)}
+      <span class="rp4-row"><span class="sp"><small>ค่ากินรอบนี้ / งบ</small><b class="rp4-mid">฿${num(f.foodActual)} <em>/ ฿${num(f.foodBudget)}</em></b></span>${rpRing(p)}</span>
+      <small class="rp4-note">${f.daysToPayday === 0 ? 'วันนี้เงินเดือนเข้า' : `${over ? `เกินงบรอบนี้ ฿${num(f.over)}` : `ใช้ได้วันละ ~฿${num(f.perDay)}`} · เงินเดือนเข้าอีก ${f.daysToPayday} วัน`}</small></a>`);
+    const pays = (fin.alerts || []).filter((a) => a.kind === 'installment' || a.kind === 'payday');
+    if (pays.length) {
+      cards.push(`<div class="card rp4-card">${head(RIC.card, 'b', 'ค่างวด')}
+        ${pays.map((a) => { const [t1, ...rest] = String(a.text).split(' · '); const m = t1.match(/฿[\d,.]+/);
+          return `<a class="rp4-li" href="${esc(a.link || '#')}"><span class="t">${esc((m ? t1.replace(m[0], '') : t1).replace(/^ผ่อน\s+/, '').trim())}<small>${esc(rest.join(' · '))}</small></span><b>${m ? esc(m[0]) : ''}</b></a>`; }).join('')}</div>`);
+    }
+  }
+  if (fuel) {
+    const bits = [...(fuel.brief || []), ...(fuel.alerts || []).map((a) => a.text)];
+    if (bits.length) cards.push(`<a class="card rp4-card" href="${esc(app('fuel-logger')?.path || '#')}">${head(RIC.car, 'c', 'รถ')}<p class="rp4-p">${bits.map(esc).join(' · ')}</p></a>`);
+  }
+  const other = [];
+  if (tasks && tasks.total != null) other.push(`งานค้าง ${tasks.total} เรื่อง`);
+  for (const a of APPS) {
+    if (['finance-app', 'fuel-logger'].includes(a.id)) continue;
+    const r = results[a.id];
+    if (!r?.summary || r.status === 'setup') continue;
+    for (const al of r.summary.alerts || []) other.push(al.text);
+    for (const b of r.summary.brief || []) other.push(b);
+  }
+  const tease = lines.find((l) => l.key === 'tease');
+  if (tease) other.push(tease.text);
+  if (other.length) cards.push(`<div class="card rp4-card">${head(RIC.tasks, 'd', 'เรื่องอื่นจากแอปอื่น')}<p class="rp4-p">${other.map(esc).join(' · ')}</p></div>`);
+  const notSet = APPS.filter((a) => results[a.id]?.status === 'setup');
+  const failed = APPS.filter((a) => results[a.id]?.status === 'error');
+  if (failed.length) cards.push(`<div class="card rp4-card flat">${head(RIC.link, 'd', 'โหลดไม่สำเร็จ')}<small class="rp4-note">${esc(failed.map((a) => a.name).join(' · '))}</small></div>`);
+  if (notSet.length) cards.push(`<a class="card rp4-card flat" href="${esc(notSet[0].setupLink || notSet[0].path)}">${head(RIC.link, 'd', 'ยังไม่ได้ตั้งค่า')}<small class="rp4-note">${esc(notSet.map((a) => a.name).join(' · '))}</small></a>`);
+  $('#rpBody').innerHTML = cards.join('') || `<p class="rp4-hello">${esc(M.report.empty)}</p>`;
   return lines;
 }
 
@@ -1715,4 +1753,4 @@ ready.then(() => renderHome()); // ประโยคพร้อมแล้ว
 refresh();
 renderPending();
 flushLogQueue();
-$('#moreReport').addEventListener('click', () => openReport());
+$('#moreReport').addEventListener('click', (e) => { const l = e.currentTarget.dataset.link; if (l) location.href = l; else openReport(); });
