@@ -110,3 +110,39 @@ body { font-family: var(--font); }
 .c4-dots i { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 25%, transparent); transition: width .35s var(--spring), background .3s; }
 .c4-dots button.on i { width: 22px; background: var(--pri); }
 @media (prefers-reduced-motion: reduce) { .c4-seg i { animation: none; } }
+
+/* ---------- หน้า welcome แบบ mock v4: พื้นสีแอป · น้อง Alpha เด้งขึ้น · ALPHA ตัวห่าง · แตะเพื่อข้าม ---------- */
+.sync { background: var(--bg); color: var(--ink); }
+.sync .hud-grid, .sync .hud-scan, .hud-ring > svg { display: none; }
+.hud-ring { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.sync-bot { display: block; }
+.sync-bot .bot { display: block; width: 112px; height: 112px; animation: sync-pop .7s var(--spring) both; }
+.hud-core { position: static; inset: auto; background: none; box-shadow: none; border: 0; font-family: var(--font); font-size: 44px; font-weight: 800; letter-spacing: .32em; margin-right: -.32em; color: var(--pri); animation: sync-up .9s var(--spring) .25s both; }
+.hud-bar { height: 4px; margin-top: 28px; background: var(--line); }
+.hud-bar i { background: var(--sec); }
+.hud-log { font-family: var(--font); font-size: 12.5px; letter-spacing: .02em; color: var(--dim); }
+.hud-log > div::before { color: var(--sec-ink); }
+.hud-log .st.ok { color: var(--sec-ink); } .hud-log .st.wait { color: var(--dim); }
+.hud-log .st.bad { color: var(--rd); } .hud-log .st.warn { color: #C27A12; }
+.hud-welcome { color: var(--ink); font-size: 18px; font-weight: 700; }
+.hud-skip { font-family: var(--font); font-size: 13px; letter-spacing: .02em; color: var(--dim); opacity: 1; animation: sync-up .9s var(--spring) .6s both, sync-pulse 2s 1.6s infinite; }
+.sync .app.offline { background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r); box-shadow: var(--shadow); color: var(--ink); }
+.sync .app.offline .tag { color: var(--rd); }
+.sync .app.offline small { color: var(--dim); }
+.sync .app.offline .pill { color: var(--on-pri); background: var(--pri); border-color: var(--pri); }
+@keyframes sync-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
+@keyframes sync-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sync-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sync-bot .bot, .hud-core, .hud-skip { animation: none; } }
+
+/* ---------- ตั้งค่า: รายการหมวด (hub.js → renderSetMenu) ---------- */
+.set-list { padding: 4px 16px; }
+.set-li { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; text-align: left; color: var(--ink); }
+.set-li + .set-li { border-top: 1px solid var(--line); }
+.set-li .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.set-li b { font-size: 15.5px; font-weight: 700; }
+.set-li small { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-li .chev { font-size: 13px; color: var(--dim); flex: none; }
+.set-li:active { opacity: .6; }
+/* ธีมสีแบบเก่า (Aurora/Ocean…) ไม่ใช้แล้ว: Fuel / Finance ใช้สี Primary/Secondary ชุดเดียวกับหน้า Alpha */
+#themeLabel, #themes { display: none; }

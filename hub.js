@@ -569,6 +569,7 @@ function showSync() {
   el.hidden = false;
   el.classList.remove('closing');
   $('#syncLog').innerHTML = '';
+  $('#syncBot').innerHTML = Char.bot('general', charCfg); // v4: น้อง Alpha เด้งขึ้นกลางจอ
   session.set(WELCOME_SESSION, '1');
   renderSync();
   // มี cache = ติ๊กจากข้อมูลที่จำไว้ทีละบรรทัดเร็วๆ (หน้าแรกแสดงข้อมูลล่าสุดได้เลย) · ไม่มีเลย = รอข้อมูลจริงได้ถึง TIMEOUT
@@ -1235,8 +1236,44 @@ function renderSettings() {
   $('#briefSwitch').setAttribute('aria-checked', String(!!settings.morningBrief));
   renderVoice();
 }
+// ---------- ตั้งค่าแบบหมวด (v4 · #88 · 5 ธ.ค. 2026): หน้าแรก = รายการหมวด แตะแล้วเข้าหน้าย่อย (.set-page ใน index.html) ----------
+const ROOM_NAME = { general: 'Alpha', money: 'Penny', projects: 'Iris' };
+const modeName = () => { let m = 'auto'; try { m = JSON.parse(localStorage.getItem('alpha.mode') || '"auto"') || 'auto'; } catch { /* ignore */ } return { auto: 'อัตโนมัติ', light: 'สว่าง', dark: 'มืด' }[m] || 'อัตโนมัติ'; };
+const SET_CATS = [
+  ['ทั่วไป', [
+    ['look', 'sun', 'a', 'หน้าตาและธีม', () => { const c = AC?.get(); const p = AC?.PRESETS.find((x) => x[0] === c?.id); return `${p ? p[1] : 'Custom'} · ${modeName()}`; }],
+    ['icon', 'house', 'b', 'App icon', () => { const i = AC?.icons() || {}; return `Hub ${i.hub || 'face'} · Chat ${i.chat || 'face'}`; }],
+    ['lang', 'comments', 'c', 'ภาษา', () => (document.documentElement.lang === 'en' ? 'English' : 'ไทย')],
+  ]],
+  ['ผู้ช่วย', [
+    ['char', 'circle-half-stroke', 'd', 'ตัวละคร', () => Object.keys(ROOM_NAME).map((r) => `${ROOM_NAME[r]} ${(Char.SHAPES[charCfg[r]?.s] || [''])[0]}`).join(' · ')],
+    ['voice', 'volume-high', 'a', 'เสียงอ่าน', () => 'อ่านข้อความ · พูดเตือนตอนใช้เงิน'],
+    ['notify', 'clock', 'b', 'แจ้งเตือน', () => 'เตือนใช้เงิน · สรุปประจำวัน'],
+  ]],
+  ['ระบบ', [
+    ['conn', 'bolt', 'c', 'การเชื่อมต่อ', () => 'Finance · Fuel · แชตบน PC'],
+    ['dev', 'sliders', 'd', 'สำหรับ dev', () => 'Mockup'],
+  ]],
+];
+const SET_NAME = Object.fromEntries(SET_CATS.flatMap(([, ks]) => ks.map((k) => [k[0], k[3]])));
+let setCat = null;
+function renderSetMenu() {
+  $('#setMenu').innerHTML = SET_CATS.map(([g, ks]) => `<div class="set-label">${esc(g)}</div><div class="set-card set-list">${ks.map(([k, ic, v, name, sub]) =>
+    `<button type="button" class="set-li" data-cat="${k}"><span class="c4-ic" style="background:var(--ic-${v})">${icon(ic)}</span><span class="t"><b>${esc(name)}</b><small>${esc(sub())}</small></span>${icon('chevron-right', 'chev')}</button>`).join('')}</div>`).join('');
+}
+function setPage(k) {
+  setCat = k || null;
+  $('#setMenu').hidden = !!setCat;
+  $$('#settings .set-page').forEach((p) => { p.hidden = p.dataset.page !== setCat; });
+  $('#setTitle').textContent = setCat ? SET_NAME[setCat] : M.settings.title;
+  $('#settings').scrollTop = 0;
+  if (!setCat) renderSetMenu();
+}
+$('#setMenu').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) setPage(b.dataset.cat); });
+
 function openSettings() {
   renderSettings();
+  setPage(null);
   const el = $('#settings');
   el.hidden = false;
   el.scrollTop = 0;
@@ -1304,7 +1341,7 @@ $('#conns').addEventListener('click', async (e) => {
 });
 // เปิดหน้าตั้งค่าจากลิงก์ เช่น /#settings (การ์ดที่ยังไม่เชื่อม หรือปุ่มในแอป)
 window.addEventListener('hashchange', () => { if (location.hash === '#settings') openSettings(); });
-$('#settingsBack').addEventListener('click', closeSettings);
+$('#settingsBack').addEventListener('click', () => (setCat ? setPage(null) : closeSettings()));
 $('#paceMin').addEventListener('change', (e) => {
   const v = Math.max(0, Math.round(Number(e.target.value) || 0));
   settings.paceMin = v;
