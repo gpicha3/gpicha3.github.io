@@ -56,10 +56,10 @@
   function set(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } apply(); }
 
   // ไอคอนแอป (หน้าจอโฮม iPhone อ่านตอนกด "เพิ่มไปยังหน้าจอโฮม")
-  var HUB_ICONS = ['buddy', 'trio', 'letter', 'tiles', 'peek'], CHAT_ICONS = ['bubble', 'dots', 'duo', 'soft', 'peek'];
+  var HUB_ICONS = ['face', 'buddy', 'trio', 'letter', 'tiles', 'peek'], CHAT_ICONS = ['face', 'bubble', 'dots', 'duo', 'soft', 'peek'];
   function icons() {
     var c = {}; try { c = JSON.parse(localStorage.getItem(ICON_KEY) || '{}') || {}; } catch (e) { /* ignore */ }
-    return { hub: HUB_ICONS.indexOf(c.hub) >= 0 ? c.hub : 'buddy', chat: CHAT_ICONS.indexOf(c.chat) >= 0 ? c.chat : 'bubble' };
+    return { hub: HUB_ICONS.indexOf(c.hub) >= 0 ? c.hub : 'face', chat: CHAT_ICONS.indexOf(c.chat) >= 0 ? c.chat : 'face' };
   }
   function setIcons(c) { try { localStorage.setItem(ICON_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } applyIcon(); }
   // which = 'hub' (หน้า Alpha) หรือ 'chat' (หน้า /chat/) ตาม data-app-icon ของ <html>
