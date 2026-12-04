@@ -131,6 +131,10 @@ function renderHome() {
     : soon ? `<span>${esc(H.soon(soon))}</span>`
       : `<span>${esc(!hasData && syncing ? H.loading : hasData ? H.allGood : H.noData)}</span>`;
   $('#hello').innerHTML = `${esc(greeting(now).replace(/ค่ะ$/, ''))}บอส,<br>${status}`;
+  // v4: วันที่ด้านบน + คำทักในกล่องคำพูดของน้อง Alpha
+  $('#c4Date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#briefHi').textContent = `${greeting(now).replace(/ค่ะ$/, '')}บอส`;
+  renderMore(alerts);
 
   // สรุปประจำวัน: หัวข้อ = ประโยคแรก · ที่เหลือแสดง 3 บรรทัด (เต็มใน popup)
   const lines = briefLines();
@@ -186,6 +190,13 @@ function offlineRow(a, title, sub) {
 // แถบเมนูล่างกระจกลอย (แบบ finance-app): Home · Fuel · แชต · Finance · รายงาน (5 แท็บเท่ากัน แชตไม่ยกสูงแล้ว 📌 3 ธ.ค. 2026)
 // แถบสี .tab-glider อยู่ใต้ Home (--i:0) · แตะ/ลากเลือกแท็บอื่น = แถบสีเลื่อนไปก่อนแล้วค่อยเปิดหน้า (tabDrag ข้างล่าง)
 // ตัวเลขชมพู = แจ้งเตือนด่วน/ใกล้ถึงของแอปนั้น · จุดเขียวที่แชต = PC ออนไลน์
+// More (v4): จำนวนงานทั้งหมด · เรื่องที่ต้องดู (แจ้งเตือน)
+function renderMore(alerts = allAlerts()) {
+  if (!$('#moreIcPages').firstChild) { $('#moreIcPages').innerHTML = icon('house'); $('#moreIcTasks').innerHTML = icon('chart-simple'); $('#moreIcReport').innerHTML = icon('clock'); }
+  $('#moreTasks').textContent = tasks?.total != null ? String(tasks.total) : 'Tasks';
+  $('#moreAlerts').textContent = alerts.length ? String(alerts.length) : 'Report';
+  $('#moreAlertsSub').textContent = alerts.length ? 'เรื่องที่ต้องดู' : 'รายงาน';
+}
 function renderTabbar(alerts = allAlerts()) {
   const count = (id) => alerts.filter((a) => a.app.id === id && a.level !== 'info').length;
   const app = (id) => APPS.find((a) => a.id === id);
@@ -1686,3 +1697,4 @@ ready.then(() => renderHome()); // ประโยคพร้อมแล้ว
 refresh();
 renderPending();
 flushLogQueue();
+$('#moreReport').addEventListener('click', () => openReport());

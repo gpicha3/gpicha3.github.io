@@ -62,6 +62,7 @@
   <main class="home" id="home">
     <div class="home-scroll" id="homeScroll">
       <div class="top">
+        <div class="c4-date" id="c4Date"></div>
         <div class="me">
           <span id="meBot"></span>
           <div><small id="greet">สวัสดี</small><b><i class="live-dot" id="chatDot" hidden></i>Alpha Online</b></div>
@@ -74,6 +75,20 @@
 
       <h1 class="hello" id="hello"></h1>
 
+      <!-- v4 (#88): น้อง Alpha ตัวใหญ่ + กล่องคำพูด (ทักทาย + สรุปประจำวัน) แบบ mock · แตะแล้วเปิดข้อความเต็ม -->
+      <section class="c4-hello" id="helloRow">
+      <button type="button" class="brief" id="brief" aria-haspopup="dialog">
+        <span class="brief-text">
+          <span class="pill-tag"><i></i>สรุปประจำวัน • Daily Brief</span>
+          <b class="brief-hi" id="briefHi"></b>
+          <h3 id="briefTitle">กำลังโหลด…</h3>
+          <p id="briefText"></p>
+          <span class="more" id="briefMore" hidden>แตะเพื่ออ่านทั้งหมด</span>
+        </span>
+        <span id="briefBot"></span>
+      </button>
+      </section>
+
       <!-- widget หน้าแรก: ลากเรียง/ซ่อนได้ (กดค้าง หรือปุ่ม "จัดหน้า") · ลำดับจำใน hub.widgets · hub.js → Widgets
            section ไหนมี data-w = widget · เพิ่ม widget ใหม่: ใส่ data-w + ชื่อใน W_NAMES (hub.js) -->
       <div class="board" id="board">
@@ -81,18 +96,6 @@
       <section data-w="cards" id="cardSec">
         <div class="c4-sw" id="sw" aria-label="สรุป ปัดซ้ายขวา"></div>
         <div class="c4-dots" id="swDots"></div>
-      </section>
-      <!-- สรุปประจำวัน: แตะแล้วเปิดข้อความเต็ม -->
-      <section data-w="brief">
-      <button type="button" class="brief" id="brief" aria-haspopup="dialog">
-        <span class="brief-text">
-          <span class="pill-tag"><i></i>สรุปประจำวัน • Daily Brief</span>
-          <h3 id="briefTitle">กำลังโหลด…</h3>
-          <p id="briefText"></p>
-          <span class="more" id="briefMore" hidden>แตะเพื่ออ่านทั้งหมด</span>
-        </span>
-        <span id="briefBot"></span>
-      </button>
       </section>
 
       <!-- งานวันนี้จาก PC (/api/items/today) · แตะ = เปิด /tasks/ แท็บ Today · hub.js → loadTasks -->
@@ -126,6 +129,15 @@
         </div>
       </section>
 
+      <!-- More (v4 · #88): Pages · Tasks · รายงาน แบบ mock -->
+      <section data-w="more" id="moreSec">
+        <div class="sec-head"><h3>More</h3></div>
+        <div class="c4-row" style="margin-top:18px">
+          <a class="card" href="/pages/"><span class="c4-ic" style="background:var(--ic-c)" id="moreIcPages"></span><b>Pages</b><span>แผน · ตาราง · สรุป</span></a>
+          <a class="card" href="/tasks/"><span class="c4-ic" style="background:var(--ic-b)" id="moreIcTasks"></span><b id="moreTasks">Tasks</b><span>All tasks</span></a>
+          <button type="button" class="card" id="moreReport"><span class="c4-ic" style="background:var(--ic-a)" id="moreIcReport"></span><b id="moreAlerts">Report</b><span id="moreAlertsSub">รายงาน</span></button>
+        </div>
+      </section>
       <section id="alertSec" data-w="alerts" hidden>
         <div class="sec-head"><h3>แจ้งเตือน</h3><span id="alertCount"></span></div>
         <div class="alerts" id="alerts" aria-live="polite" style="margin-top:18px"></div>

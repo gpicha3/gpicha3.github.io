@@ -146,3 +146,37 @@ body { font-family: var(--font); }
 .set-li:active { opacity: .6; }
 /* ธีมสีแบบเก่า (Aurora/Ocean…) ไม่ใช้แล้ว: Fuel / Finance ใช้สี Primary/Secondary ชุดเดียวกับหน้า Alpha */
 #themeLabel, #themes { display: none; }
+
+/* ---------- หน้าแรกแบบ mock v4 (5 ธ.ค. 2026) ---------- */
+/* บั๊ก: ข้อความยาวในการ์ดดันการ์ดกว้างล้นจอ (flex item ค่าเริ่ม min-width:auto) */
+.c4-card, .c4-tks, .c4-tk { min-width: 0; }
+.c4-card { overflow: hidden; }
+/* หัว: วันที่ + ปุ่ม (ไม่มีรูปเล็ก/Alpha Online) */
+.top .me { display: none; }
+.c4-date { font-size: 14px; font-weight: 700; color: var(--dim); }
+.hello { display: none; }
+/* น้อง Alpha ตัวใหญ่ + กล่องคำพูด */
+.c4-hello .brief { padding: 0; gap: 14px; flex-direction: row-reverse; align-items: center; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.c4-hello .brief:active { transform: scale(.98); }
+.c4-hello #briefBot .bot { width: 104px; height: 104px; }
+.c4-hello .brief-text { gap: 3px; padding: 14px 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.c4-hello .pill-tag, .c4-hello .brief p, .c4-hello .brief .more { display: none; }
+.brief-hi { font-size: 17px; font-weight: 800; color: var(--ink); }
+.c4-hello .brief h3 { font-size: 13.5px; font-weight: 500; color: var(--lav); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* ของที่อยู่ในการ์ดปัดแล้ว ไม่ต้องซ้ำ */
+#taskSec, #pageSec, #gaugeSec { display: none !important; }
+/* More: 3 กล่องเล็ก */
+.c4-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.c4-row .card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; min-height: 120px; color: var(--ink); text-decoration: none; text-align: left; }
+.c4-row .card .c4-ic { margin-bottom: auto; }
+.c4-row .card b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-top: 10px; }
+.c4-row .card span:last-child { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.c4-row .card:active { transform: scale(.97); }
+/* Alpha PC แบบ mock: ตัวละคร + สถานะ + ลูกศร ทั้งการ์ดแตะเปิด HUD (แถบ 5H/WEEK ซ้ำกับการ์ด Usage จึงซ่อน) */
+.pcw { position: relative; }
+.pcw-usage { display: none; }
+.pcw-head { padding-right: 22px; }
+.pcw-bot .bot { width: 56px; height: 56px; }
+.pcw-who b { font-size: 17px; font-weight: 800; }
+.pcw-open { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; background: none; font-size: 0; color: var(--dim); border-radius: var(--r); }
+.pcw-open svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; font-size: 14px; }
