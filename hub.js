@@ -671,13 +671,13 @@ function brief({ tease = null } = {}) {
     fuel: fuelPath && `${fuelPath}#add`, care: fuelPath && `${fuelPath}#care`,
   };
   const b = compose({ fin, fuel, settings, links, failed, allFailed });
-  const items = b.topics.map((t) => ({ text: t.text, link: t.link }));
+  const items = b.topics.map((t) => ({ text: t.text, link: t.link, key: t.key }));
   for (const a of allAlerts()) {
     if (SPEECH_APPS.has(a.app.id)) continue;
-    items.push({ text: a.text, link: a.items?.length ? null : a.link || a.app.path, group: a.items?.length ? a : null });
+    items.push({ text: a.text, link: a.items?.length ? null : a.link || a.app.path, group: a.items?.length ? a : null, app: a.app });
   }
   // แซว: ต่อท้ายสรุป ก่อนส่วน "ท้าย"
-  if (tease) items.push({ text: tease.text, link: null });
+  if (tease) items.push({ text: tease.text, link: null, key: 'tease' });
   if (items.length && !b.nothing) wrap(items.map((i) => i.text)).forEach((t, i) => { items[i].text = t; });
   return { items, emotion: tease ? 'tease' : b.emotion, fin: failed.money ? null : fin };
 }
@@ -710,32 +710,48 @@ function reportLines() {
   const lines = [];
   for (const it of items) {
     const g = it.group;
-    lines.push({ html: `&gt; ${esc(it.text)}${g ? ' <span class="go">▾</span>' : ''}`, text: it.text, link: it.link, toggle: !!g });
+    lines.push({ html: `&gt; ${esc(it.text)}${g ? ' <span class="go">▾</span>' : ''}`, text: it.text, link: it.link, toggle: !!g, key: it.key, app: it.app || g?.app });
     if (g) for (const sub of g.items) lines.push({ html: `<span class="go">└</span> ${esc(sub.text)}`, link: sub.link || g.link || g.app.path, sub: true });
   }
   for (const a of APPS) {
     const r = results[a.id];
-    if (r?.status === 'setup') lines.push({ html: `&gt; <span class="i">${esc(M.report.notSet(a.name))}</span>`, text: M.report.notSet(a.name), link: a.setupLink || a.path });
+    if (r?.status === 'setup') lines.push({ html: `&gt; <span class="i">${esc(M.report.notSet(a.name))}</span>`, text: M.report.notSet(a.name), link: a.setupLink || a.path, key: 'setup' });
   }
   if (!lines.length) lines.push({ html: `&gt; ${esc(M.report.empty)}`, text: M.report.empty });
   lastLines = lines;
   return lines;
 }
 
+// v4 (#88 · 5 ธ.ค. 2026) แบบ mock: หัว "รายงานวันนี้" + การ์ดทีละเรื่อง (ไอคอน · หัวเรื่อง · ข้อความ · เรื่องย่อยในการ์ด) · ไม่พิมพ์ทีละตัวแล้ว
+const RP_KIND = {
+  food: ['wallet', 'a', 'ค่ากิน'], install: ['wallet', 'b', 'ค่างวด'], fuel: ['gas-pump', 'c', 'รถ'], care: ['gas-pump', 'c', 'รถ'],
+  tease: ['comments', 'd', 'Alpha'], setup: ['sliders', 'd', 'ยังไม่ได้ตั้งค่า'],
+};
+function rpKind(l) {
+  if (RP_KIND[l.key]) return RP_KIND[l.key];
+  if (l.app) return [l.app.id === 'fuel-logger' ? 'gas-pump' : l.app.id === 'finance-app' ? 'wallet' : 'bolt', 'b', l.app.name];
+  return ['clock', 'a', 'สรุป'];
+}
 function renderReport() {
   const anyError = Object.values(results).some((r) => r.status === 'error');
   $('#rpState').textContent = syncing ? 'SYNCING' : anyError ? 'PARTIAL' : 'ONLINE';
   const ts = syncedAt || new Date();
   const lines = reportLines();
-  $('#rpBody').innerHTML = `<div class="ts">[${clock(ts)}] ${syncing ? 'syncing…' : 'sync complete'}</div>
-    <div class="hello">${esc(M.report.intro(greeting()))}</div>
-    ${lines.map((l, i) => (l.toggle
-      ? `<button type="button" class="rp-line" data-toggle-sub aria-expanded="false" data-i="${i}"><span class="tx">${l.html}</span></button>`
-      : l.link
-        ? `<a class="rp-line${l.sub ? ' rp-sub' : ''}" href="${esc(l.link)}" data-i="${i}"${l.sub ? ' hidden' : ''}><span class="tx">${l.html}</span></a>`
-        : `<div class="rp-line" data-i="${i}"><span class="tx">${l.html}</span></div>`)).join('')}
-    <span class="cursor"></span>`;
-  typeLines();
+  const cards = [];
+  lines.forEach((l, i) => {
+    if (l.sub) { cards.at(-1)?.subs.push([l, i]); return; }
+    cards.push({ l, i, subs: [] });
+  });
+  const txt = (l) => l.html.replace(/^&gt; /, '').replace(/ <span class="go">▾<\/span>$/, '');
+  $('#rpBody').innerHTML = `<div class="rp4-head"><h2>รายงานวันนี้</h2><small><i></i>Alpha · อัปเดต ${clock(ts).slice(0, 5)}${syncing ? ' · กำลังโหลด…' : ''}</small></div>
+    <p class="rp4-hello">${esc(M.report.intro(greeting()))}</p>
+    ${cards.map(({ l, i, subs }) => {
+      const [ic, v, name] = rpKind(l);
+      const body = `<span class="c4-k"><span class="c4-ic" style="background:var(--ic-${v})">${icon(ic)}</span>${esc(name)}</span>
+        <span class="rp-line tx" data-i="${i}">${txt(l)}</span>
+        ${subs.map(([s, k]) => `<a class="rp4-sub" href="${esc(s.link || '#')}" data-i="${k}"><span>${s.html.replace(/^<span class="go">└<\/span> /, '')}</span>${icon('chevron-right')}</a>`).join('')}`;
+      return l.link ? `<a class="card rp4-card" href="${esc(l.link)}">${body}</a>` : `<div class="card rp4-card">${body}</div>`;
+    }).join('')}`;
   return lines;
 }
 
