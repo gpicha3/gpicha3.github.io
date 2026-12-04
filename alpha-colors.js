@@ -7,6 +7,17 @@
 (function () {
   'use strict';
   var KEY = 'alpha.colors', ICON_KEY = 'alpha.icons';
+
+  // กันซูมทุกหน้า (5 ธ.ค. 2026 · บอสขอ): iPhone ไม่สน user-scalable=no ในเว็บแอป → กันถ่างนิ้ว (gesture*/2 นิ้ว) เอง
+  // แตะสองทีซูม: touch-action: manipulation ที่ <html> · ไฟล์นี้โหลดทุกหน้า (Hub · แชต · Fuel · Finance · หน้าบน PC ใช้ก๊อปเดียวกัน)
+  (function noZoom() {
+    var stop = function (e) { e.preventDefault(); };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    document.documentElement.style.touchAction = 'manipulation';
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp && !/user-scalable=no/.test(vp.content)) vp.content += ', maximum-scale=1, user-scalable=no';
+  })();
   var PRESETS = [
     ['cream', 'Soft Cream', '#2A241E', '#A3846A'], ['mocha', 'Mocha', '#3B2A20', '#C08457'], ['sage', 'Sage', '#24332A', '#7FA37A'],
     ['ocean', 'Ocean', '#16324F', '#5B8DB8'], ['lavender', 'Lavender', '#2E2548', '#9C8BD6'], ['rose', 'Rose', '#4A2233', '#E08DA6'],

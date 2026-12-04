@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#F3F3F7">
@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/app/chat-face-ff6a1a.png">
 <script>try { var ic = (JSON.parse(localStorage.getItem('alpha.icons') || '{}') || {}).chat || 'face'; if (/^(face|bubble|dots|duo|soft|peek)$/.test(ic || '')) { var fc = ''; if (ic === 'face') { fc = String(((JSON.parse(localStorage.getItem('alpha.character') || '{}') || {}).general || {}).c || '').replace('#', '').toLowerCase(); fc = '-' + (/^(8e5cf7|12b5a0|1e7bf2|f2389b|f0283e|ff6a1a|ff9a1f|ffc21f|8a5a3b|f2f2f2)$/.test(fc) ? fc : 'ff6a1a'); } document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/app/chat-' + ic + fc + '.png'; } } catch (e) {}</script>
 <script src="/alpha-theme.js"></script>
+<script src="/alpha-colors.js"></script>
 <!--
   แชตกับ Alpha (บอทบน PC) ฝังผ่าน iframe
   - หน้าแชตตัวจริงอยู่ที่ repo alpha (app/) เสิร์ฟผ่าน Tailscale https บน PC → ต่อได้เฉพาะเครื่องที่อยู่ใน tailnet ของบอส
