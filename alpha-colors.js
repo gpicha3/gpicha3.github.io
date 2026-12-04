@@ -61,15 +61,22 @@
     var c = {}; try { c = JSON.parse(localStorage.getItem(ICON_KEY) || '{}') || {}; } catch (e) { /* ignore */ }
     return { hub: HUB_ICONS.indexOf(c.hub) >= 0 ? c.hub : 'face', chat: CHAT_ICONS.indexOf(c.chat) >= 0 ? c.chat : 'face' };
   }
+  // ไอคอน Face ใช้สีตัวละครห้อง Alpha (alpha.character.general.c) · มีไฟล์ครบ 10 สีของ Char.COLORS
+  var FACE = ['8e5cf7', '12b5a0', '1e7bf2', 'f2389b', 'f0283e', 'ff6a1a', 'ff9a1f', 'ffc21f', '8a5a3b', 'f2f2f2'];
+  function faceColor() {
+    var h = ''; try { h = String(((JSON.parse(localStorage.getItem('alpha.character') || '{}') || {}).general || {}).c || '').replace('#', '').toLowerCase(); } catch (e) { /* ignore */ }
+    return FACE.indexOf(h) >= 0 ? h : 'ff6a1a';
+  }
+  function iconPath(which, id) { return '/icons/app/' + which + '-' + id + (id === 'face' ? '-' + faceColor() : '') + '.png'; }
   function setIcons(c) { try { localStorage.setItem(ICON_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } applyIcon(); }
   // which = 'hub' (หน้า Alpha) หรือ 'chat' (หน้า /chat/) ตาม data-app-icon ของ <html>
   function applyIcon() {
     var which = document.documentElement.getAttribute('data-app-icon'); if (!which) return;
-    var href = '/icons/app/' + which + '-' + icons()[which] + '.png';
+    var href = iconPath(which, icons()[which]);
     var l = document.querySelector('link[rel="apple-touch-icon"]'); if (l) l.href = href;
   }
 
-  window.AlphaColors = { PRESETS: PRESETS, get: get, set: set, apply: apply, mix: mix, icons: icons, setIcons: setIcons, HUB_ICONS: HUB_ICONS, CHAT_ICONS: CHAT_ICONS };
+  window.AlphaColors = { PRESETS: PRESETS, get: get, set: set, apply: apply, mix: mix, icons: icons, setIcons: setIcons, iconPath: iconPath, applyIcon: applyIcon, HUB_ICONS: HUB_ICONS, CHAT_ICONS: CHAT_ICONS };
   apply(); applyIcon();
   // สลับสว่าง/มืดแล้วคำนวณสีใหม่ (alpha-theme.js ตั้ง data-alpha-mode)
   try { new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-alpha-mode'] }); } catch (e) { /* ignore */ }

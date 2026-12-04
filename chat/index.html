@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#F3F3F7">
 <title>แชต · Alpha</title>
 <!-- ไอคอนหน้าจอโฮมของแชต: เลือกได้ 5 แบบที่หน้าตั้งค่าของ Alpha (localStorage alpha.icons.chat · v4 #88 5 ธ.ค. 2026) -->
-<link rel="apple-touch-icon" href="/icons/app/chat-face.png">
-<script>try { var ic = (JSON.parse(localStorage.getItem('alpha.icons') || '{}') || {}).chat; if (/^(face|bubble|dots|duo|soft|peek)$/.test(ic || '')) document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/app/chat-' + ic + '.png'; } catch (e) {}</script>
+<link rel="apple-touch-icon" href="/icons/app/chat-face-ff6a1a.png">
+<script>try { var ic = (JSON.parse(localStorage.getItem('alpha.icons') || '{}') || {}).chat || 'face'; if (/^(face|bubble|dots|duo|soft|peek)$/.test(ic || '')) { var fc = ''; if (ic === 'face') { fc = String(((JSON.parse(localStorage.getItem('alpha.character') || '{}') || {}).general || {}).c || '').replace('#', '').toLowerCase(); fc = '-' + (/^(8e5cf7|12b5a0|1e7bf2|f2389b|f0283e|ff6a1a|ff9a1f|ffc21f|8a5a3b|f2f2f2)$/.test(fc) ? fc : 'ff6a1a'); } document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/app/chat-' + ic + fc + '.png'; } } catch (e) {}</script>
 <script src="/alpha-theme.js"></script>
 <!--
   แชตกับ Alpha (บอทบน PC) ฝังผ่าน iframe

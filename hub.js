@@ -1356,7 +1356,9 @@ function renderStudio() {
 async function setChar(change) {
   charCfg = Char.save(change(structuredClone(charCfg)));
   Char.refreshAll(charCfg);
+  globalThis.AlphaColors?.applyIcon();
   renderStudio();
+  if (!$('#settings').hidden) renderColors();
   renderHome();
   const ok = await Char.pushToPc(charCfg);
   charPushMsg = ok ? 'บันทึกขึ้น PC แล้วค่ะ หน้าแชตเปลี่ยนตามแล้ว' : 'บันทึกบนเครื่องนี้แล้วค่ะ (PC ปิดอยู่ จะส่งขึ้นตอน PC เปิด)';
@@ -1375,7 +1377,7 @@ function renderColors() {
   $('#colorP').value = c.p; $('#colorS').value = c.s;
   $('#dotP').style.background = c.p; $('#dotS').style.background = c.s;
   const ic = AC.icons();
-  const grid = (set, ids) => ids.map((id) => `<button type="button" role="radio" data-icon="${id}" aria-checked="${ic[set] === id}"><img src="/icons/app/${set}-${id}.png" alt="" width="54" height="54">${id[0].toUpperCase() + id.slice(1)}</button>`).join('');
+  const grid = (set, ids) => ids.map((id) => `<button type="button" role="radio" data-icon="${id}" aria-checked="${ic[set] === id}"><img src="${AC.iconPath(set, id)}" alt="" width="54" height="54">${id[0].toUpperCase() + id.slice(1)}</button>`).join('');
   $('#iconHub').innerHTML = grid('hub', AC.HUB_ICONS);
   $('#iconChat').innerHTML = grid('chat', AC.CHAT_ICONS);
 }
