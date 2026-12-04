@@ -237,3 +237,12 @@ a.rp4-card:active, .rp4-sub:active { transform: scale(.98); }
 .rp4-li b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .rp4-p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
 .rp4-card.flat { opacity: .75; box-shadow: none; }
+
+/* ---------- หน้า Home แก้ตามรูปบอส (5 ธ.ค. 2026): ไอคอนเส้นแบบ mock · การ์ด Today ไม่มีช่องว่าง ---------- */
+.c4-ic svg.sic { width: 21px; height: 21px; }
+.c4-today .c4-n { margin-top: 18px; }
+.c4-today .c4-tks { margin-top: auto; padding-top: 14px; }
+.c4-today .c4-tk { padding: 10px 0; }
+.c4-today .c4-tk .cb { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--faint, rgba(120,110,100,.35)); flex: none; }
+.c4-today .c4-tk .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c4-today .c4-tk .c4-pill { flex: none; font-size: 12px; }

@@ -193,7 +193,7 @@ function offlineRow(a, title, sub) {
 // ตัวเลขชมพู = แจ้งเตือนด่วน/ใกล้ถึงของแอปนั้น · จุดเขียวที่แชต = PC ออนไลน์
 // More (v4): จำนวนงานทั้งหมด · เรื่องที่ต้องดู (แจ้งเตือน)
 function renderMore(alerts = allAlerts()) {
-  if (!$('#moreIcPages').firstChild) { $('#moreIcPages').innerHTML = icon('house'); $('#moreIcTasks').innerHTML = icon('chart-simple'); $('#moreIcReport').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'; }
+  if (!$('#moreIcPages').firstChild) { $('#moreIcPages').innerHTML = sic('pages'); $('#moreIcTasks').innerHTML = sic('tasks'); $('#moreIcReport').innerHTML = sic('bell'); }
   $('#moreTasks').textContent = tasks?.total != null ? String(tasks.total) : 'Tasks';
   const top = alerts.filter((a) => a.level !== 'info')[0] || alerts[0];
   const m = top ? String(top.text).match(/฿[\d,.]+/) : null;
@@ -419,7 +419,17 @@ function renderTasks() {
 // Money (finance facts) · Fuel (fuel facts + แจ้งเตือนรถ) · Usage (hub.usage) · Tasks (hub.tasks) · การ์ดไหนไม่มีข้อมูลไม่แสดง
 const num = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
 const segm = (p, n = 16) => { const k = Math.round(Math.max(0, Math.min(1, p)) * n); return `<span class="c4-seg" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}" style="animation-delay:${i * 25}ms"></i>`).join('')}</span>`; };
-const ick = (name, v) => `<span class="c4-ic" style="background:var(--ic-${v})">${icon(name)}</span>`;
+// ไอคอนเส้นแบบ mock v4 (core.js) · ใช้บนหัวการ์ดและกล่อง More (5 ธ.ค. 2026)
+const SIC = {
+  wallet: '<path d="M4 7.5h14.5A1.5 1.5 0 0120 9v9.5A1.5 1.5 0 0118.5 20h-13A1.5 1.5 0 014 18.5z"/><path d="M4 7.5L15 4l1 3.5M16 14h.01"/>',
+  fuel: '<path d="M5 20V5.5A1.5 1.5 0 016.5 4h7A1.5 1.5 0 0115 5.5V20M4 20h12M7.5 8h5"/><path d="M15 9h2a1.5 1.5 0 011.5 1.5V16a1.5 1.5 0 003 0V8l-3-3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  tasks: '<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  pages: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',
+};
+const sic = (n) => `<svg class="sic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SIC[n]}</svg>`;
+const ick = (name, v) => `<span class="c4-ic" style="background:var(--ic-${v})">${SIC[name] ? sic(name) : icon(name)}</span>`;
 let swPos = 0;
 function renderCards() {
   const sw = $('#sw');
@@ -444,7 +454,7 @@ function renderCards() {
     const next = (fuel.alerts || []).filter((a) => a.level !== 'info')[0] || (fuel.alerts || [])[0];
     const rem = (f.reminders || []).filter((r) => r.days != null).sort((a, b) => a.days - b.days)[0];
     out.push(['Fuel', `<a class="c4-card" href="${esc(app('fuel-logger').path)}" aria-label="Fuel ${f.kmPerL ? f.kmPerL.toFixed(1) : '-'} กิโลเมตรต่อลิตร">
-      <span class="c4-k">${ick('gas-pump', 'b')}Fuel<span class="c4-pill${f.fuelLow ? ' bad' : ''}">${f.fuelLow ? 'Fill up soon' : esc(fuel.title || 'Car')}</span></span>
+      <span class="c4-k">${ick('fuel', 'b')}Fuel<span class="c4-pill${f.fuelLow ? ' bad' : ''}">${f.fuelLow ? 'Fill up soon' : esc(fuel.title || 'Car')}</span></span>
       <b class="c4-n">${f.kmPerL ? Number(f.kmPerL).toFixed(1) : '–'}<small>km/L</small></b>
       <span class="c4-s">Latest fill</span>
       ${rem ? segm(1 - Math.min(1, Math.max(0, rem.days) / 60), 12) : ''}<span class="c4-s sm">${next ? esc(next.text) : 'No car reminders'}</span></a>`]);
@@ -460,9 +470,10 @@ function renderCards() {
   }
   if (tasks && Char.pcApi('items/today')) {
     const items = tasks.items.slice(0, 3);
-    out.push(['Tasks', `<a class="c4-card" href="/tasks/?tab=today" aria-label="Tasks ${tasks.total} งาน">
-      <span class="c4-k">${ick('chart-simple', 'd')}Today<span class="c4-pill">${tasks.total} left</span></span>
-      <span class="c4-tks">${items.length ? items.map((i) => `<span class="c4-tk"><i class="tk-dot ${esc(i.status)}"></i><span>${esc(i.title)}</span></span>`).join('') : `<span class="c4-s">${tasks.money ? `งานเรื่องเงิน ${tasks.money} งาน` : 'วันนี้ยังไม่มีงานที่ plan'}</span>`}</span></a>`]);
+    out.push(['Tasks', `<a class="c4-card c4-today" href="/tasks/?tab=today" aria-label="Tasks ${tasks.total} งาน">
+      <span class="c4-k">${ick('tasks', 'd')}Today<span class="c4-pill">${tasks.total} left</span></span>
+      <b class="c4-n">${tasks.total}<small>${tasks.total === 1 ? 'task' : 'tasks'}</small></b>
+      <span class="c4-tks">${items.length ? items.map((i) => `<span class="c4-tk"><i class="cb"></i><span class="t">${esc(i.title)}</span>${TASK_WHY[i.why] ? `<span class="c4-pill${i.why === 'overdue' ? ' bad' : ''}">${TASK_WHY[i.why]}</span>` : ''}</span>`).join('') : `<span class="c4-s">${tasks.money ? `งานเรื่องเงิน ${tasks.money} งาน` : 'วันนี้ยังไม่มีงานที่ plan'}</span>`}</span></a>`]);
   }
   $('#cardSec').hidden = !out.length;
   const sig = out.map((c) => c[1]).join('');
