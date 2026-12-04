@@ -1,0 +1,112 @@
+/* v4 Soft Cream ของหน้า Alpha (Hub) · #88 📌 (5 ธ.ค. 2026) — โหลดต่อจาก soft.css
+   สี token มาจาก alpha-colors.js (Primary/Secondary ที่บอสตั้ง) · การ์ดกระจกฝ้า มนมาก เงาลึก · ตัวเลขใหญ่ · ตัวละครแบบแบน
+   หน้า welcome (HUD) คงโทนเดิม */
+:root {
+  --font: "SF Pro Rounded", ui-rounded, Inter, "IBM Plex Sans Thai", -apple-system, "Sukhumvit Set", system-ui, sans-serif;
+  --r: 26px;
+  --nav-bg: var(--tab-bg); --nav-edge: var(--glass-line); --nav-fg: var(--lav);
+  --nav-shadow: 0 20px 44px -14px rgba(42, 36, 30, .4);
+  --vi: var(--pri); --pk: var(--pri);
+}
+:root[data-alpha-mode="dark"] { --nav-shadow: 0 20px 44px -14px rgba(0, 0, 0, .7); }
+body { font-family: var(--font); }
+
+/* การ์ดทุกแบบ: ทึบนิด ๆ + เบลอ + ขอบสว่างบาง + เงาลึก */
+.card, .set-card, .glass.set-card, .rp-voice, .brief, .pop-card {
+  background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.circle { width: 44px; height: 44px; background: var(--card); border: 1px solid var(--glass-line); box-shadow: 0 8px 20px -10px rgba(42, 36, 30, .35); }
+.hello span, .brief .more { color: var(--sec-ink); }
+.sec-head h3 { font-size: 15px; }
+
+/* แถบล่าง: กระจกลอย แท็บที่เลือก = ก้อนสี Primary ทึบ */
+.tab-glider, .tabbar.dragging .tab-glider { background: var(--pri); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--pri) 60%, transparent); border-radius: 20px; }
+.tab.on { color: var(--on-pri); }
+.tab .badge { background: var(--sec); color: var(--on-pri); }
+.board-bar .done { background: var(--pri); color: var(--on-pri); }
+
+/* ปุ่ม สวิตช์ ตัวเลือก */
+.switch[aria-checked="true"] { background: var(--sec); border-color: var(--sec); }
+.seg { background: var(--well); border-radius: 14px; }
+.seg button[aria-checked="true"] { background: var(--pri); color: var(--on-pri); box-shadow: none; }
+.btn.primary { background: var(--pri); color: var(--on-pri); }
+
+/* ---------- ตัวละครแบบแบน (alpha-character.js → bot) ---------- */
+.bot.flat { background: none; box-shadow: none; -webkit-mask: none; mask: none; overflow: visible; border-radius: 0; }
+.bot.flat::after { display: none; }
+.bot.flat svg { width: 100%; height: 100%; overflow: visible; }
+.bot.flat .br { transform-box: fill-box; transform-origin: 50% 100%; animation: ch-breath 3.8s ease-in-out infinite; }
+.bot.flat .lk { animation: ch-look 9s ease-in-out infinite; }
+.bot.flat .eyes { fill: #15161A; filter: none; width: auto; height: auto; transform-box: fill-box; transform-origin: center; animation: bot-blink 4.6s infinite; }
+.bot.flat[data-room="money"] .br { animation-delay: -1.3s; } .bot.flat[data-room="money"] .lk { animation-delay: -3s; }
+.bot.flat[data-room="projects"] .br { animation-delay: -2.4s; } .bot.flat[data-room="projects"] .lk { animation-delay: -6s; }
+.bot.flat.float { animation: none; }
+:root.no-float .bot.flat .br, :root.no-float .bot.flat .lk { animation: none; }
+:root.no-blink .bot.flat .eyes { animation: none; }
+@keyframes ch-breath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.035, .965); } }
+@keyframes ch-look { 0%, 30% { transform: translate(0, 0); } 36%, 52% { transform: translate(3px, -1px); } 58%, 74% { transform: translate(-3px, 1px); } 80%, 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .bot.flat .br, .bot.flat .lk, .bot.flat .eyes { animation: none; } }
+
+/* หน้าตั้งค่า: ทรง + สี */
+.shape-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.shape-pick button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 8px; min-height: 44px; border-radius: 16px; border: 2px solid transparent; font-size: 12px; font-weight: 600; color: var(--dim); }
+.shape-pick button[aria-checked="true"] { border-color: var(--ink); color: var(--ink); background: var(--sec-soft); }
+.shape-pick .bot { width: 44px; height: 44px; }
+.swatches { grid-template-columns: repeat(5, 1fr); justify-items: center; gap: 12px; }
+.swatch { width: 44px; height: 44px; border: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 3px var(--card-solid), 0 0 0 5px var(--ink); }
+.stage .bot { width: 120px; height: 120px; }
+
+/* สีของแอป + ไอคอนแอป */
+.preset-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+.preset { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; min-height: 44px; border-radius: 16px; border: 2px solid transparent; font-size: 11.5px; font-weight: 600; color: var(--dim); line-height: 1.2; }
+.preset[aria-checked="true"] { border-color: var(--ink); color: var(--ink); background: var(--sec-soft); }
+.preset .sw2 { display: flex; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.preset .sw2 i { flex: 1; }
+.color-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.color-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.color-row b { font-size: 15px; }
+.color-row small { font-size: 12px; color: var(--dim); }
+.cdot { width: 30px; height: 30px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.color-row input[type="color"] { width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 12px; cursor: pointer; }
+.color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 4px; }
+.color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 10px; }
+.ic-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.ic-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px; min-height: 44px; border-radius: 16px; border: 2px solid transparent; font-size: 11.5px; font-weight: 600; color: var(--dim); }
+.ic-grid button[aria-checked="true"] { border-color: var(--ink); color: var(--ink); background: var(--sec-soft); }
+.ic-grid img { width: 54px; height: 54px; border-radius: 22.5%; box-shadow: 0 6px 14px -6px rgba(42, 36, 30, .35); }
+
+/* ---------- การ์ดตัวเลขใหญ่ปัดซ้ายขวา (hub.js → renderCards) ---------- */
+#cardSec { margin: 0 calc(-1 * max(20px, env(safe-area-inset-left))); }
+.c4-sw { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 20px 60px; margin: -16px 0 -34px; scrollbar-width: none; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; }
+.c4-sw::-webkit-scrollbar { display: none; }
+.c4-sw::after { content: ""; flex: 0 0 2px; }
+.c4-card { flex: 0 0 calc(100% - 24px); scroll-snap-align: start; min-height: 270px; display: flex; flex-direction: column; padding: 20px; color: inherit; text-decoration: none;
+  background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); transition: transform .2s var(--spring); }
+.c4-card:active { transform: scale(.98); }
+.c4-k { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+.c4-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); flex: none; }
+.c4-ic svg.fa { font-size: 17px; }
+.c4-pill { margin-left: auto; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--sec-soft); color: var(--sec-ink); max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c4-pill.bad { background: color-mix(in srgb, var(--rd) 14%, transparent); color: var(--rd); }
+.c4-n { display: block; margin-top: auto; font-size: 60px; font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.c4-n small { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--lav); margin-left: 4px; }
+.c4-s { display: block; font-size: 14px; color: var(--lav); margin-top: 8px; }
+.c4-s.sm { font-size: 13px; }
+.c4-seg { display: flex; gap: 4px; height: 24px; margin-top: 14px; }
+.c4-seg i { flex: 1; border-radius: 6px; background: var(--line); transform-origin: bottom; animation: c4seg .6s var(--spring) both; }
+.c4-seg i.on { background: var(--sec); }
+@keyframes c4seg { from { transform: scaleY(.3); opacity: .3; } to { transform: none; opacity: 1; } }
+.c4-u2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: auto; }
+.c4-u2 .c4-n { font-size: 46px; }
+.c4-tks { display: flex; flex-direction: column; margin-top: auto; }
+.c4-tk { display: flex; align-items: center; gap: 12px; padding: 11px 0; font-size: 15.5px; font-weight: 600; min-width: 0; }
+.c4-tk + .c4-tk { border-top: 1px solid var(--line); }
+.c4-tk span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c4-dots { position: relative; display: flex; justify-content: center; margin: -10px 0 -12px; }
+.c4-dots button { position: relative; width: 15px; height: 44px; display: grid; place-items: center; transition: width .35s var(--spring); }
+.c4-dots button::after { content: ""; position: absolute; inset: 0 -6px; }
+.c4-dots button.on { width: 30px; }
+.c4-dots i { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 25%, transparent); transition: width .35s var(--spring), background .3s; }
+.c4-dots button.on i { width: 22px; background: var(--pri); }
+@media (prefers-reduced-motion: reduce) { .c4-seg i { animation: none; } }

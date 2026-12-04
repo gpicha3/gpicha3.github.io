@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-app-icon="hub">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/soft.css">
+  <link rel="stylesheet" href="/v4.css">
   <script src="/alpha-theme.js"></script>
   <!-- หน้า Alpha ใช้ธีม Soft Indigo เสมอ (ธีมสี 6 ชุดใช้กับ Fuel Logger / Finance) · ใช้แค่โหมดสว่าง/มืด
        แถบสถานะ iPhone ให้ตรงกับพื้นหลังของ Soft Indigo -->
@@ -32,6 +33,7 @@
     soft();
     try { var c = JSON.parse(localStorage.getItem('alpha.character') || 'null'); if (c && c.float === false) document.documentElement.classList.add('no-float'); if (c && c.blink === false) document.documentElement.classList.add('no-blink'); } catch (e) {}
   })();</script>
+  <script src="/alpha-colors.js"></script>
   <!-- หน้า welcome ต้องขึ้นตั้งแต่เฟรมแรก (ไม่เห็นหน้าแรกแวบก่อน): ทุกครั้งที่เปิดแอปใหม่ (sessionStorage ว่าง)
        กลับจากแอปลูกในหน้าต่างเดิม / สลับแอปแล้วกลับมา = session เดิม ไม่โชว์ · #report / #settings ไม่โชว์ -->
   <script>try { if (!sessionStorage.getItem('hub.session') && !/^#(report|settings)$/.test(location.hash)) document.documentElement.classList.add('welcome'); } catch (e) { /* ไม่มี storage = ไม่โชว์ */ }</script>
@@ -75,6 +77,11 @@
       <!-- widget หน้าแรก: ลากเรียง/ซ่อนได้ (กดค้าง หรือปุ่ม "จัดหน้า") · ลำดับจำใน hub.widgets · hub.js → Widgets
            section ไหนมี data-w = widget · เพิ่ม widget ใหม่: ใส่ data-w + ชื่อใน W_NAMES (hub.js) -->
       <div class="board" id="board">
+      <!-- การ์ดตัวเลขใหญ่ปัดซ้ายขวา (v4 · #88 · 5 ธ.ค. 2026): Money · Fuel · Usage · Tasks จากข้อมูลจริง · hub.js → renderCards -->
+      <section data-w="cards" id="cardSec">
+        <div class="c4-sw" id="sw" aria-label="สรุป ปัดซ้ายขวา"></div>
+        <div class="c4-dots" id="swDots"></div>
+      </section>
       <!-- สรุปประจำวัน: แตะแล้วเปิดข้อความเต็ม -->
       <section data-w="brief">
       <button type="button" class="brief" id="brief" aria-haspopup="dialog">
@@ -206,10 +213,10 @@
     <div class="set-card studio" id="studio">
       <div class="seg three" id="charRoom" role="radiogroup" aria-label="ห้อง"></div>
       <div class="stage" id="charStage"></div>
+      <span class="row-lbl">ทรง</span>
+      <div class="shape-pick" id="charEyes" role="radiogroup" aria-label="ทรง"></div>
       <span class="row-lbl">สี</span>
       <div class="swatches" id="charColors" role="radiogroup" aria-label="สี"></div>
-      <span class="row-lbl">ดวงตา</span>
-      <div class="eyes-pick" id="charEyes" role="radiogroup" aria-label="ดวงตา"></div>
       <div>
         <div class="toggle-row"><span id="floatLabel">ลอยขึ้นลง</span><button type="button" class="switch" id="floatSwitch" role="switch" aria-checked="true" aria-labelledby="floatLabel"></button></div>
         <div class="toggle-row"><span id="blinkLabel">กะพริบตา</span><button type="button" class="switch" id="blinkSwitch" role="switch" aria-checked="true" aria-labelledby="blinkLabel"></button></div>
@@ -217,6 +224,21 @@
       <p class="set-hint" id="charHint" style="margin:0"></p>
     </div>
 
+    <div class="set-label">สีของแอป (Colors)</div>
+    <div class="set-card">
+      <div class="preset-grid" id="presets" role="radiogroup" aria-label="ชุดสี"></div>
+      <label class="color-row"><span class="cdot" id="dotP"></span><span class="t"><b>Primary</b><small>ปุ่มหลัก · แท็บที่เลือก · ตัวเลขเด่น</small></span><input type="color" id="colorP" aria-label="สี Primary"></label>
+      <label class="color-row"><span class="cdot" id="dotS"></span><span class="t"><b>Secondary</b><small>แถบ · กราฟ · สวิตช์ · พื้นไอคอน · แต้มสีพื้นหลัง</small></span><input type="color" id="colorS" aria-label="สี Secondary"></label>
+      <p class="set-hint" style="margin:6px 0 0">โหมดมืดปรับความสว่างให้อ่านออกเอง · Fuel / Finance ยังใช้ธีมของแอปเอง</p>
+    </div>
+    <div class="set-label">ไอคอนแอป (App icon)</div>
+    <div class="set-card">
+      <span class="row-lbl">Alpha (หน้านี้)</span>
+      <div class="ic-grid" id="iconHub" role="radiogroup" aria-label="ไอคอน Alpha"></div>
+      <span class="row-lbl">Chat</span>
+      <div class="ic-grid" id="iconChat" role="radiogroup" aria-label="ไอคอนแชต"></div>
+      <p class="set-hint" style="margin:6px 0 0">iPhone จำไอคอนตอนกด "เพิ่มไปยังหน้าจอโฮม" · เปลี่ยนแล้วให้ลบไอคอนเดิมแล้วเพิ่มใหม่ (แชตเพิ่มจากหน้า /chat/)</p>
+    </div>
     <div class="set-label" id="modeLabel"></div>
     <div class="seg three" id="modeSeg" role="radiogroup">
       <button type="button" role="radio" data-mode="auto"></button>

@@ -152,6 +152,7 @@ function renderHome() {
   }).join('');
 
   renderTabbar(alerts);
+  renderCards();
   if (messagesReady && !syncing && (hasData || anyError)) setEmotion(brief().emotion);
 }
 
@@ -341,6 +342,7 @@ function renderGauges() {
 }
 function renderUsage() {
   renderGauges();
+  renderCards();
   $('#chatDot').hidden = !chatOnline;
   const show = !!(usage?.week || usage?.fiveHour || hud);
   $('#usage').hidden = !show;
@@ -388,6 +390,7 @@ async function loadTasks() {
 }
 const TASK_WHY = { overdue: 'Overdue', 'due today': 'Due today', today: 'Today', 'planned earlier': 'Planned earlier', 'due tomorrow': 'Due tomorrow', urgent: 'Urgent', 'this week': 'This week' };
 function renderTasks() {
+  queueMicrotask(renderCards);
   const sec = $('#taskSec');
   if (!Char.pcApi('items/today') || !tasks) { sec.hidden = true; return; }
   sec.hidden = false;
@@ -399,6 +402,78 @@ function renderTasks() {
     ? `${tasks.items.map(row).join('')}<span class="tk-foot">${more > 0 ? `อีก ${more} งาน${tasks.money ? ` (เงิน ${tasks.money})` : ''} · ` : tasks.money ? `+ งานเงิน ${tasks.money} · ` : ''}ดูงานทั้งหมด ${CHEV}</span>`
     : `<span class="tk-empty">${tasks.money ? `มีงานเรื่องเงิน ${tasks.money} งาน` : 'วันนี้ยังไม่มีงานที่ plan หรือใกล้ due'}</span><span class="tk-foot">ดูงานทั้งหมด ${CHEV}</span>`;
 }
+
+// ---------- การ์ดตัวเลขใหญ่ปัดซ้ายขวา (v4 · #88 · 5 ธ.ค. 2026) ----------
+// Money (finance facts) · Fuel (fuel facts + แจ้งเตือนรถ) · Usage (hub.usage) · Tasks (hub.tasks) · การ์ดไหนไม่มีข้อมูลไม่แสดง
+const num = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+const segm = (p, n = 16) => { const k = Math.round(Math.max(0, Math.min(1, p)) * n); return `<span class="c4-seg" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}" style="animation-delay:${i * 25}ms"></i>`).join('')}</span>`; };
+const ick = (name, v) => `<span class="c4-ic" style="background:var(--ic-${v})">${icon(name)}</span>`;
+let swPos = 0;
+function renderCards() {
+  const sw = $('#sw');
+  if (!sw) return;
+  const app = (id) => APPS.find((a) => a.id === id);
+  const out = [];
+  const fin = results['finance-app']?.summary?.facts;
+  if (fin && app('finance-app')) {
+    const over = fin.over > 0;
+    const perDay = Math.max(0, fin.perDay || 0);
+    const plan = fin.dailyPlan || 0;
+    const pace = plan ? Math.min(1, perDay / (plan * 1.5)) : 0;
+    out.push(['Money', `<a class="c4-card" href="${esc(app('finance-app').path)}" aria-label="Money ${num(perDay)} บาทต่อวัน">
+      <span class="c4-k">${ick('wallet', 'a')}Money<span class="c4-pill${over ? ' bad' : ''}">${over ? 'Over budget' : fin.daysToPayday === 0 ? 'Payday' : 'On plan'}</span></span>
+      <b class="c4-n">${over ? '-' : ''}฿${num(over ? fin.over : perDay)}</b>
+      <span class="c4-s">${over ? 'Over this cycle' : 'Per day until payday'} · payday in ${fin.daysToPayday} days</span>
+      ${segm(pace)}<span class="c4-s sm">฿${num(fin.left)} left this cycle${plan ? ` · plan ฿${num(plan)}/day` : ''}</span></a>`]);
+  }
+  const fuel = results['fuel-logger']?.summary;
+  if (fuel?.facts && app('fuel-logger')) {
+    const f = fuel.facts;
+    const next = (fuel.alerts || []).filter((a) => a.level !== 'info')[0] || (fuel.alerts || [])[0];
+    const rem = (f.reminders || []).filter((r) => r.days != null).sort((a, b) => a.days - b.days)[0];
+    out.push(['Fuel', `<a class="c4-card" href="${esc(app('fuel-logger').path)}" aria-label="Fuel ${f.kmPerL ? f.kmPerL.toFixed(1) : '-'} กิโลเมตรต่อลิตร">
+      <span class="c4-k">${ick('gas-pump', 'b')}Fuel<span class="c4-pill${f.fuelLow ? ' bad' : ''}">${f.fuelLow ? 'Fill up soon' : esc(fuel.title || 'Car')}</span></span>
+      <b class="c4-n">${f.kmPerL ? Number(f.kmPerL).toFixed(1) : '–'}<small>km/L</small></b>
+      <span class="c4-s">Latest fill</span>
+      ${rem ? segm(1 - Math.min(1, Math.max(0, rem.days) / 60), 12) : ''}<span class="c4-s sm">${next ? esc(next.text) : 'No car reminders'}</span></a>`]);
+  }
+  if (usage?.week || usage?.fiveHour) {
+    const w = Math.round(Number(usage.week?.pct) || 0), h = Math.round(Number(usage.fiveHour?.pct) || 0);
+    const reset = usage.week?.resetsAt ? new Date(usage.week.resetsAt) : null;
+    const days = reset && isFinite(reset) ? Math.max(0, Math.ceil((reset - Date.now()) / 86400000)) : null;
+    out.push(['Usage', `<a class="c4-card" href="/hud/" aria-label="Usage week ${w}% 5 hours ${h}%">
+      <span class="c4-k">${ick('clock', 'c')}Usage<span class="c4-pill">${!chatOnline && usage.at ? `เมื่อ ${esc(ago(usage.at))}` : days != null ? `Resets in ${days}d` : 'Claude'}</span></span>
+      <span class="c4-u2"><span><b class="c4-n">${w}<small>%</small></b><span class="c4-s">Week</span>${segm(w / 100, 10)}</span>
+      <span><b class="c4-n">${h}<small>%</small></b><span class="c4-s">5-hour</span>${segm(h / 100, 10)}</span></span></a>`]);
+  }
+  if (tasks && Char.pcApi('items/today')) {
+    const items = tasks.items.slice(0, 3);
+    out.push(['Tasks', `<a class="c4-card" href="/tasks/?tab=today" aria-label="Tasks ${tasks.total} งาน">
+      <span class="c4-k">${ick('chart-simple', 'd')}Today<span class="c4-pill">${tasks.total} left</span></span>
+      <span class="c4-tks">${items.length ? items.map((i) => `<span class="c4-tk"><i class="tk-dot ${esc(i.status)}"></i><span>${esc(i.title)}</span></span>`).join('') : `<span class="c4-s">${tasks.money ? `งานเรื่องเงิน ${tasks.money} งาน` : 'วันนี้ยังไม่มีงานที่ plan'}</span>`}</span></a>`]);
+  }
+  $('#cardSec').hidden = !out.length;
+  const sig = out.map((c) => c[1]).join('');
+  if (sw.dataset.sig === sig) return;
+  sw.dataset.sig = sig;
+  sw.innerHTML = out.map((c) => c[1]).join('');
+  swPos = Math.min(swPos, Math.max(0, out.length - 1));
+  $('#swDots').innerHTML = out.length > 1 ? out.map(([n], i) => `<button type="button" class="${i === swPos ? 'on' : ''}" data-i="${i}" aria-label="ดูการ์ด ${n}"><i></i></button>`).join('') : '';
+  if (swPos) sw.scrollLeft = sw.children[swPos].offsetLeft - sw.children[0].offsetLeft;
+}
+$('#sw')?.addEventListener('scroll', () => {
+  const sw = $('#sw'), first = sw.children[0];
+  if (!first) return;
+  const i = Math.round(sw.scrollLeft / (first.offsetWidth + 12));
+  if (i === swPos) return;
+  swPos = i;
+  $$('#swDots button').forEach((b, k) => b.classList.toggle('on', k === i));
+}, { passive: true });
+$('#swDots')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const sw = $('#sw'), c = sw.children[Number(b.dataset.i)];
+  if (c) sw.scrollTo({ left: c.offsetLeft - sw.children[0].offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
 
 // ตัวเลขกับหน่วยไม่แยกบรรทัด เช่น "อีก 2 วัน" ไม่ขาดเป็น "อีก 2 / วัน"
 const keep = (t) => esc(t).replace(/ (\d[\d,.]*) (วัน|กม\.|บาท|รายการ)/g, '&nbsp;$1&nbsp;$2');
@@ -1153,6 +1228,7 @@ function renderSettings() {
   $('#speechHint').textContent = S.speechHint;
   for (const k of ['tightPerDay', 'overMid', 'overHigh']) $(`#${k}`).value = settings[k];
   renderStudio();
+  renderColors();
   renderChatConn();
   $('#briefLabel').textContent = S.briefLabel;
   $('#briefHint').textContent = S.briefHint;
@@ -1271,9 +1347,8 @@ function renderStudio() {
   const c = charCfg[studioRoom];
   $('#charRoom').innerHTML = Char.ROOMS.map((r) => `<button type="button" role="radio" data-room="${r.id}" aria-checked="${r.id === studioRoom}">${esc(r.name)}</button>`).join('');
   $('#charStage').innerHTML = Char.bot(studioRoom, charCfg, 'float');
-  $('#charColors').innerHTML = Char.PALETTES.map((p, i) => `<button type="button" class="swatch" role="radio" data-p="${i}" aria-checked="${i === c.p}" aria-label="${esc(p[0])}"
-    style="background:radial-gradient(circle at 30% 28%,${p[1]},transparent 55%),radial-gradient(circle at 75% 35%,${p[3]},transparent 50%),radial-gradient(circle at 40% 90%,${p[4]},transparent 55%),${p[2]}"></button>`).join('');
-  $('#charEyes').innerHTML = Object.entries(Char.EYES).map(([id, e]) => `<button type="button" role="radio" data-eyes="${id}" aria-checked="${id === c.e}"><svg viewBox="0 18 100 60" aria-hidden="true">${e.svg}</svg>${esc(e.name)}</button>`).join('');
+  $('#charEyes').innerHTML = Object.entries(Char.SHAPES).map(([id, [name]]) => `<button type="button" role="radio" data-s="${id}" aria-checked="${id === c.s}">${Char.bot(studioRoom, charCfg, 'pick', { shape: id }).replace('<span class="bot', '<span data-keep class="bot')}${esc(name)}</button>`).join('');
+  $('#charColors').innerHTML = Char.COLORS.map((col) => `<button type="button" class="swatch" role="radio" data-c="${col}" aria-checked="${col === c.c}" aria-label="สี ${col}" style="background:${col}"></button>`).join('');
   $('#floatSwitch').setAttribute('aria-checked', String(charCfg.float));
   $('#blinkSwitch').setAttribute('aria-checked', String(charCfg.blink));
   $('#charHint').textContent = charPushMsg || 'ตัวละครในหน้าแชตเปลี่ยนตามด้วย (บันทึกขึ้น PC ตอนที่ PC เปิดอยู่)';
@@ -1288,8 +1363,34 @@ async function setChar(change) {
   if (!$('#settings').hidden) renderStudio();
 }
 $('#charRoom').addEventListener('click', (e) => { const b = e.target.closest('[data-room]'); if (b) { studioRoom = b.dataset.room; renderStudio(); } });
-$('#charColors').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) setChar((c) => { c[studioRoom].p = Number(b.dataset.p); return c; }); });
-$('#charEyes').addEventListener('click', (e) => { const b = e.target.closest('[data-eyes]'); if (b) setChar((c) => { c[studioRoom].e = b.dataset.eyes; return c; }); });
+$('#charColors').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) setChar((c) => { c[studioRoom].c = b.dataset.c; return c; }); });
+$('#charEyes').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) setChar((c) => { c[studioRoom].s = b.dataset.s; return c; }); });
+
+// ---------- สีของแอป (Primary/Secondary · 10 ชุด) + ไอคอนแอป (v4 · #88 · 5 ธ.ค. 2026) → alpha-colors.js ----------
+const AC = globalThis.AlphaColors;
+function renderColors() {
+  if (!AC) return;
+  const c = AC.get();
+  $('#presets').innerHTML = AC.PRESETS.map(([id, name, p, s2]) => `<button type="button" role="radio" class="preset" data-preset="${id}" aria-checked="${c.id === id}"><span class="sw2"><i style="background:${p}"></i><i style="background:${s2}"></i></span>${esc(name)}</button>`).join('');
+  $('#colorP').value = c.p; $('#colorS').value = c.s;
+  $('#dotP').style.background = c.p; $('#dotS').style.background = c.s;
+  const ic = AC.icons();
+  const grid = (set, ids) => ids.map((id) => `<button type="button" role="radio" data-icon="${id}" aria-checked="${ic[set] === id}"><img src="/icons/app/${set}-${id}.png" alt="" width="54" height="54">${id[0].toUpperCase() + id.slice(1)}</button>`).join('');
+  $('#iconHub').innerHTML = grid('hub', AC.HUB_ICONS);
+  $('#iconChat').innerHTML = grid('chat', AC.CHAT_ICONS);
+}
+$('#presets')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  const x = AC.PRESETS.find((p) => p[0] === b.dataset.preset);
+  AC.set({ id: x[0], p: x[2], s: x[3] }); renderColors();
+});
+for (const [id, k] of [['colorP', 'p'], ['colorS', 's']]) {
+  $(`#${id}`)?.addEventListener('input', (e) => { const c = { ...AC.get(), id: 'custom' }; c[k] = e.target.value; AC.set(c); $(k === 'p' ? '#dotP' : '#dotS').style.background = e.target.value; });
+  $(`#${id}`)?.addEventListener('change', renderColors);
+}
+for (const [id, set] of [['iconHub', 'hub'], ['iconChat', 'chat']]) {
+  $(`#${id}`)?.addEventListener('click', (e) => { const b = e.target.closest('[data-icon]'); if (!b) return; AC.setIcons({ ...AC.icons(), [set]: b.dataset.icon }); renderColors(); });
+}
 $('#floatSwitch').addEventListener('click', () => setChar((c) => { c.float = !c.float; return c; }));
 $('#blinkSwitch').addEventListener('click', () => setChar((c) => { c.blink = !c.blink; return c; }));
 for (const k of ['tightPerDay', 'overMid', 'overHigh']) {
@@ -1349,7 +1450,7 @@ const Widgets = (() => {
 
   function apply({ order = DEFAULT, off = [] } = store.get(KEY, {})) {
     const ids = order.filter((id) => sec(id));
-    DEFAULT.forEach((id) => { if (!ids.includes(id)) ids.push(id); });
+    DEFAULT.forEach((id, k) => { if (!ids.includes(id)) ids.splice(Math.min(k, ids.length), 0, id); });
     ids.forEach((id) => { const s = sec(id); board.append(s); s.classList.toggle('w-off', off.includes(id)); });
   }
   const current = () => ({

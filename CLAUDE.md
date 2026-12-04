@@ -14,6 +14,7 @@
 | `hub.js` | หน้าแรก (สรุปประจำวัน + popup, usage, แจ้งเตือน, แถบเมนูล่าง), หน้า welcome (HUD), หน้ารายงาน, หน้าตั้งค่า (+ ตั้งค่าตัวละคร), โหลด summary แบบขนาน + cache + timeout ต่อแอป, จับเวลาทุก request |
 | `soft.css` | ธีม Soft Indigo ของหน้า Alpha (โหลดต่อจาก styles.css · เปลี่ยน token สีของทุกหน้าซ้อน + หน้าแรกแบบใหม่) · สว่าง/มืดตาม `alpha.mode` |
 | `alpha-character.js` | ตัวละครลูกบอลไล่สี 1 ห้องแชต = 1 ตัว (general/money/projects) · ตารางสี/ตาต้องตรงกับ repo alpha → `app/bot.js` และ `ops/api.ts` |
+| `v4.css` · `alpha-colors.js` | 📌 (5 ธ.ค. 2026 · #88) โทน v4 Soft Cream (โหลดต่อจาก soft.css) · การ์ดตัวเลขใหญ่ปัดซ้ายขวาหน้าแรก (`hub.js` → `renderCards`) · สี Primary/Secondary + ชุดสำเร็จรูป 10 แบบ คำนวณ token ใส่ `:root` (`localStorage alpha.colors`) · ไอคอนแอปให้เลือก Hub 5 / Chat 5 จาก `icons/app/*.png` (`alpha.icons` · iPhone อ่านตอน "เพิ่มไปยังหน้าจอโฮม" เท่านั้น) |
 | `icons.js` | ไอคอน Font Awesome Free (CC BY 4.0) ฝังเป็น SVG · `icon('house')` |
 | `commands.js` | คำสั่งสำเร็จรูปของช่องสั่งงาน (ช่องสั่งงานเอาออกจากหน้าแรกแล้ว บอสสั่งงานผ่านแชต · ไฟล์ยังอยู่ ยังไม่มีที่เรียกใช้) |
 | `messages.js` | ข้อความบนหน้าจอของ AI (ผู้หญิง ลงท้าย ค่ะ/คะ) |
@@ -31,6 +32,7 @@
 localStorage ที่ Alpha ใช้: `hub.cache.v1` (ผลสรุปล่าสุด) · `hub.tease` / `hub.listens` (แซว) · `alpha.logWrite` / `alpha.logQueue` / `alpha.logHistory` / `alpha.learnedCategory` (จดรายรับรายจ่าย) · `hub.voice` (โหมดเสียง) · `hub.speech.v1` (ประโยคที่ใช้ล่าสุดของแต่ละ key) · `alpha.settings` (ตั้งค่า) · sessionStorage `hub.session` (มี = แอปเปิดค้างอยู่ ไม่โชว์หน้า welcome ซ้ำ) · `hub.perf` (เวลาโหลด 30 ครั้งล่าสุด แสดงท้ายหน้าตั้งค่า) ·
 `alpha.theme` (ธีมสี — ตอนนี้ใช้กับ fuel-logger/finance-app เท่านั้น หน้า Alpha ใช้ Soft Indigo เสมอ · ดูตาราง apps ใน `alpha-theme.js`) ·
 `alpha.character` (สี/ตา/ลอย/กะพริบของตัวละคร + `at` เวลาแก้ล่าสุด · ซิงก์กับ PC ที่ `/api/character` → repo alpha `data/character.json`) ·
+📌 (5 ธ.ค. 2026 · #88) ตัวละครเป็นแบบแบน: เพิ่ม `s` (ทรง 8 แบบ `Char.SHAPES`) + `c` (สี hex · `Char.COLORS` 10 สี) ต่อห้อง · ตาราง SHAPES ต้องตรงกับ alpha `app/bot.js` และรายชื่อใน `ops/api.ts` `cleanCharacter`
 `hub.usage` (usage % ล่าสุดจาก PC `/api/usage` แสดงตอน PC ปิด) · `hub.tasks` (งานวันนี้ล่าสุดจาก `/api/items/today`) · ที่อยู่ PC มาจาก `chat.url` (ตั้งที่หน้าตั้งค่า → การเชื่อมต่อ → แชตน้องอัล · หน้า /chat/ ใช้ key เดียวกัน)
 
 PC (repo alpha `ops/api.ts`) อนุญาตให้ origin `https://gpicha3.github.io` เรียกได้เฉพาะ `/api/usage` `/api/character` `/api/items/today` และ `/api/hud` (CORS)
