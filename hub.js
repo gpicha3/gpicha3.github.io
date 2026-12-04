@@ -26,7 +26,8 @@ const CACHE_KEY = 'hub.cache.v1';     // ผลสรุปล่าสุดข
 const WELCOME_SESSION = 'hub.session'; // sessionStorage: มีแล้ว = แอปเปิดค้างอยู่ (กลับจากแอปลูก/พื้นหลัง) · ไม่มี = เพิ่งเปิดแอปใหม่ (cold start)
 const PERF_KEY = 'hub.perf';          // เวลาโหลดล่าสุด 30 ครั้ง (ทุก request ไป Apps Script + สรุปของแต่ละแอป)
 const TIMEOUT = 8000;                 // แอปไหนช้ากว่านี้ ใช้ข้อมูลล่าสุดไปก่อน
-const WELCOME_MAX = 2200;             // หน้า welcome ยาวสุด (มี cache) · ไม่มี cache เลยรอได้ถึง TIMEOUT
+const WELCOME_MAX = 2200;
+const WELCOME_V4 = 2600;              // v4 (#88): หน้า welcome แบบ mock ค้าง 2.6 วิ (แตะเพื่อข้ามได้) · ข้อมูลโหลดต่อเบื้องหลัง             // หน้า welcome ยาวสุด (มี cache) · ไม่มี cache เลยรอได้ถึง TIMEOUT
 const LEVEL_RANK = { urgent: 0, soon: 1, info: 2 };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CHEV = '<svg class="chev" viewBox="0 0 8 14"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>';
@@ -571,7 +572,8 @@ function renderSync() {
   $('#syncIssues').innerHTML = list.filter((a) => results[a.id].status === 'setup' || (results[a.id].status === 'error' && !results[a.id].summary)).map(appCard).join('');
   // ครบทุกแอปแล้ว: ค้างข้อความต้อนรับครู่หนึ่ง (ไม่เกินเวลาสูงสุด) แล้วเข้าหน้าแรก · มีแอปต้องตั้งค่า = รอให้แตะเอง
   const issues = list.some((a) => results[a.id].status === 'setup' || (results[a.id].status === 'error' && !results[a.id].summary));
-  if (all && !issues) setTimeout(hideSync, reduceMotion ? 300 : 650);
+  // v4 (#88): หน้า welcome แบบ mock ไม่รอโหลดครบ · ปิดเองตามเวลา (showSync) หรือแตะเพื่อข้าม
+  void issues;
 }
 
 function showSync() {
@@ -587,7 +589,7 @@ function showSync() {
   const hasCache = Object.values(results).some((r) => r.summary);
   if (hasCache) syncApps().forEach((a, i) => setTimeout(() => { cacheTick[a.id] = true; if (!$('#sync').hidden) renderSync(); }, (reduceMotion ? 0 : 250) + i * 150));
   clearTimeout(welcomeTimer);
-  welcomeTimer = setTimeout(hideSync, hasCache ? WELCOME_MAX : TIMEOUT + 500);
+  welcomeTimer = setTimeout(hideSync, WELCOME_V4);
 }
 function hideSync() {
   const el = $('#sync');
