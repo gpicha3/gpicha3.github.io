@@ -90,7 +90,9 @@
   const hubMode = () => (window.AlphaTheme && window.AlphaTheme.isDark() ? 'dark' : 'light');
   // + t=<now>: the PC (Tailscale serve) sends no Cache-Control, so iOS kept an old copy of the chat page in this
   // iframe for days · a new address each time the hub opens the chat makes it load the current one (30 Nov 2026)
-  const chatSrc = url => url + (url.includes('?') ? '&' : '?') + 'hub=' + hubMode() + '&t=' + Date.now();
+  // v4 (#88): ส่งสี Primary/Secondary ที่ตั้งใน hub ไปให้แชตบน PC · ?c=pri,sec,id
+  const v4c = () => { try { const c = JSON.parse(localStorage.getItem('alpha.colors') || 'null'); return c && /^#[0-9a-f]{6}$/i.test(c.p) && /^#[0-9a-f]{6}$/i.test(c.s) ? '&c=' + c.p.slice(1) + ',' + c.s.slice(1) + ',' + String(c.id || 'custom').replace(/[^a-z]/gi, '') : ''; } catch { return ''; } };
+  const chatSrc = url => url + (url.includes('?') ? '&' : '?') + 'hub=' + hubMode() + '&t=' + Date.now() + v4c();
 
   const KEY = 'chat.url';
   const $ = id => document.getElementById(id);
