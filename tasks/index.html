@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#F3F3F7">
 <title>Tasks · Alpha</title>
 <script src="/alpha-theme.js"></script>
+<!-- v4 (#88): พื้นหลัง/สีตอนโหลด ใช้สีชุดเดียวกับหน้า Alpha -->
+<script src="/alpha-colors.js"></script><script>try{var r=document.documentElement,v=AlphaColors.tokens(r.getAttribute('data-alpha-mode')==='dark');['--bg','--ink','--dim','--brand','--surface','--line'].forEach(function(k){r.style.setProperty(k,v[k])})}catch(e){}</script>
 <!--
   Tasks (งานค้าง/ไอเดีย/โปรเจกต์ จาก DB บน PC) ฝังผ่าน iframe · ก๊อปโครงมาจาก /chat/
   - หน้าตัวจริงอยู่ที่ repo alpha (app/tasks.html) เสิร์ฟผ่าน Tailscale https บน PC → ต่อได้เฉพาะเครื่องที่อยู่ใน tailnet ของบอส
@@ -86,7 +88,9 @@
   // the chat uses the hub's light/dark (unless a mode was picked inside the chat's own settings)
   const hubMode = () => (window.AlphaTheme && window.AlphaTheme.isDark() ? 'dark' : 'light');
   const tab = new URLSearchParams(location.search).get('tab');
-  const chatSrc = url => new URL('tasks.html', new URL(url).origin + '/app/').href + '?hub=' + hubMode() + (tab ? '&tab=' + encodeURIComponent(tab) : '');
+  // v4 (#88): ส่งสี Primary/Secondary ที่ตั้งใน hub ไปให้หน้าบน PC (คนละ origin อ่าน localStorage ของ hub ไม่ได้) · ?c=pri,sec,id
+  const v4c = () => { try { const c = JSON.parse(localStorage.getItem('alpha.colors') || 'null'); return c && /^#[0-9a-f]{6}$/i.test(c.p) && /^#[0-9a-f]{6}$/i.test(c.s) ? '&c=' + c.p.slice(1) + ',' + c.s.slice(1) + ',' + String(c.id || 'custom').replace(/[^a-z]/gi, '') : ''; } catch { return ''; } };
+  const chatSrc = url => new URL('tasks.html', new URL(url).origin + '/app/').href + '?hub=' + hubMode() + (tab ? '&tab=' + encodeURIComponent(tab) : '') + v4c();
 
   const KEY = 'chat.url';
   const $ = id => document.getElementById(id);
