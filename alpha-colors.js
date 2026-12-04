@@ -30,9 +30,9 @@
   function readable(c, bg) { var x = c; for (var i = 0; i < 20 && contrast(x, bg) < 4.5; i++) x = mix(x, lum(bg) > 0.4 ? '#000000' : '#FFFFFF', 0.12); return x; }
   function rgba(h, a) { var c = rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
 
-  function apply() {
-    var root = document.documentElement, st = root.style, c = get();
-    var dark = root.getAttribute('data-alpha-mode') === 'dark';
+  // token สีทั้งชุดของโหมดนั้น (Fuel / Finance เรียกใช้ไปแปลงเป็นชื่อ token ของแอปเอง)
+  function tokens(dark) {
+    var c = get();
     var bg = dark ? mix('#17140F', c.s, 0.07) : mix('#F6F2EC', c.s, 0.07);
     var card = dark ? mix('#2B251F', c.s, 0.05) : '#FFFDF9';
     var pri = dark ? (lum(c.p) < 0.1 ? mix('#F3ECE2', c.s, 0.12) : mix(c.p, '#FFFFFF', 0.2)) : c.p;
@@ -50,10 +50,19 @@
       '--shadow': dark ? '0 18px 40px -12px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.4)' : '0 18px 40px -12px rgba(74,56,36,.26),0 4px 10px -4px rgba(74,56,36,.1)',
       '--ic-a': mix(bg, sec, dark ? 0.34 : 0.26), '--ic-b': mix(bg, pri, dark ? 0.22 : 0.12), '--ic-c': mix(bg, mix(sec, pri, 0.4), dark ? 0.3 : 0.2), '--ic-d': mix(bg, sec, dark ? 0.2 : 0.14),
     };
-    for (var k in v) st.setProperty(k, v[k]);
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = bg;
+    return v;
   }
-  function set(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } apply(); }
+  // หน้า Alpha (Hub) + แชต: ใส่ token ที่ <html> ตรงๆ (แอปอื่นที่ไม่มี data-app-icon ใช้ tokens() เอง)
+  function apply() {
+    var root = document.documentElement;
+    if (!root.hasAttribute('data-app-icon')) return;
+    var v = tokens(root.getAttribute('data-alpha-mode') === 'dark');
+    for (var k in v) root.style.setProperty(k, v[k]);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = v['--bg'];
+  }
+  var subs = [];
+  function onChange(f) { subs.push(f); }
+  function set(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } apply(); subs.forEach(function (f) { f(); }); }
 
   // ไอคอนแอป (หน้าจอโฮม iPhone อ่านตอนกด "เพิ่มไปยังหน้าจอโฮม")
   var HUB_ICONS = ['face', 'buddy', 'trio', 'letter', 'tiles', 'peek'], CHAT_ICONS = ['face', 'bubble', 'dots', 'duo', 'soft', 'peek'];
@@ -76,7 +85,7 @@
     var l = document.querySelector('link[rel="apple-touch-icon"]'); if (l) l.href = href;
   }
 
-  window.AlphaColors = { PRESETS: PRESETS, get: get, set: set, apply: apply, mix: mix, icons: icons, setIcons: setIcons, iconPath: iconPath, applyIcon: applyIcon, HUB_ICONS: HUB_ICONS, CHAT_ICONS: CHAT_ICONS };
+  window.AlphaColors = { PRESETS: PRESETS, get: get, set: set, apply: apply, tokens: tokens, onChange: onChange, mix: mix, icons: icons, setIcons: setIcons, iconPath: iconPath, applyIcon: applyIcon, HUB_ICONS: HUB_ICONS, CHAT_ICONS: CHAT_ICONS };
   apply(); applyIcon();
   // สลับสว่าง/มืดแล้วคำนวณสีใหม่ (alpha-theme.js ตั้ง data-alpha-mode)
   try { new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-alpha-mode'] }); } catch (e) { /* ignore */ }
