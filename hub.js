@@ -431,6 +431,13 @@ const SIC = {
 const sic = (n) => `<svg class="sic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SIC[n]}</svg>`;
 const ick = (name, v) => `<span class="c4-ic" style="background:var(--ic-${v})">${SIC[name] ? sic(name) : icon(name)}</span>`;
 let swPos = 0;
+// สถานะแผนทั้งรอบ: ใช้ facts.status จาก finance-app (Calc.planStatus ตัวเดียวกับหน้า Finance) 📌 7 ธ.ค. 2026
+// สำรองสำหรับ summary รุ่นเก่าที่ยังไม่มี status: เกินงบ → bad · ใช้ได้ต่อวัน < แผนต่อวัน → warn
+function finStatus(f) {
+  if (f.status) return f.status;
+  if (f.over > 0) return 'bad';
+  return f.dailyPlan && f.perDay < f.dailyPlan ? 'warn' : 'good';
+}
 function renderCards() {
   const sw = $('#sw');
   if (!sw) return;
@@ -439,11 +446,12 @@ function renderCards() {
   const fin = results['finance-app']?.summary?.facts;
   if (fin && app('finance-app')) {
     const over = fin.over > 0;
+    const stat = finStatus(fin);
     const perDay = Math.max(0, fin.perDay || 0);
     const plan = fin.dailyPlan || 0;
     const pace = plan ? Math.min(1, perDay / (plan * 1.5)) : 0;
     out.push(['Money', `<a class="c4-card" href="${esc(app('finance-app').path)}" aria-label="Money ${num(perDay)} บาทต่อวัน">
-      <span class="c4-k">${ick('wallet', 'a')}Money<span class="c4-pill${over ? ' bad' : ''}">${over ? 'Over budget' : fin.daysToPayday === 0 ? 'Payday' : 'On plan'}</span></span>
+      <span class="c4-k">${ick('wallet', 'a')}Money<span class="c4-pill${stat !== 'good' ? ' bad' : ''}">${stat === 'bad' ? 'Over budget' : fin.daysToPayday === 0 ? 'Payday' : stat === 'warn' ? 'Over pace' : 'On plan'}</span></span>
       <b class="c4-n">${over ? '-' : ''}฿${num(over ? fin.over : perDay)}</b>
       <span class="c4-s">${over ? 'Over this cycle' : 'Per day until payday'} · payday in ${fin.daysToPayday} days</span>
       ${segm(pace)}<span class="c4-s sm">฿${num(fin.left)} left this cycle${plan ? ` · plan ฿${num(plan)}/day` : ''}</span></a>`]);
@@ -770,7 +778,8 @@ function renderReport() {
     const f = fin.facts;
     const p = f.foodBudget ? f.foodActual / f.foodBudget : 0;
     const over = f.over > 0;
-    cards.push(`<a class="card rp4-card" href="${esc(app('finance-app')?.path || '#')}">${head(RIC.food, 'a', 'ค่ากิน', `<span class="c4-pill${over || f.foodOver > 0 ? ' bad' : ''}">${over ? 'เกินงบ' : f.foodOver > 0 ? 'เกินงบค่ากิน' : 'ตามแผน'}</span>`)}
+    const stat = finStatus(f);
+    cards.push(`<a class="card rp4-card" href="${esc(app('finance-app')?.path || '#')}">${head(RIC.food, 'a', 'ค่ากิน', `<span class="c4-pill${stat !== 'good' ? ' bad' : ''}">${stat === 'bad' ? 'เกินงบ' : stat === 'warn' ? 'เร็วกว่าแผน' : 'ตามแผน'}</span>`)}
       <span class="rp4-row"><span class="sp"><small>ค่ากินรอบนี้ / งบ</small><b class="rp4-mid">฿${num(f.foodActual)} <em>/ ฿${num(f.foodBudget)}</em></b></span>${rpRing(p)}</span>
       <small class="rp4-note">${f.daysToPayday === 0 ? 'วันนี้เงินเดือนเข้า' : `${over ? `เกินงบรอบนี้ ฿${num(f.over)}` : `ใช้ได้วันละ ~฿${num(f.perDay)}`} · เงินเดือนเข้าอีก ${f.daysToPayday} วัน`}</small></a>`);
     const pays = (fin.alerts || []).filter((a) => a.kind === 'installment' || a.kind === 'payday');
