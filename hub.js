@@ -112,6 +112,7 @@ function allAlerts() {
 let charCfg = Char.load();
 const APP_SHORT = { 'fuel-logger': 'Fuel', 'finance-app': 'Finance' };
 const APP_ICON = { 'fuel-logger': 'gas-pump', 'finance-app': 'wallet' };
+const APP_SIC = { 'fuel-logger': 'fuel', 'finance-app': 'wallet' };   // ไอคอนเส้นบน tab bar (SIC)
 const APP_COLOR = { 'fuel-logger': 'var(--mint)', 'finance-app': 'var(--brand)', chat: 'var(--pink)' };
 function renderHome() {
   const now = new Date();
@@ -211,15 +212,15 @@ function renderTabbar(alerts = allAlerts()) {
   const tab = (a) => {
     if (!a) return '';
     const n = count(a.id);
-    return `<a class="tab" href="${esc(a.path)}" data-app="${esc(a.id)}">${icon(APP_ICON[a.id] || 'house')}<span>${esc(APP_SHORT[a.id] || a.name)}</span>${n ? `<i class="badge">${n}</i>` : ''}</a>`;
+    return `<a class="tab" href="${esc(a.path)}" data-app="${esc(a.id)}">${sic(APP_SIC[a.id] || 'home')}<span>${esc(APP_SHORT[a.id] || a.name)}</span>${n ? `<i class="badge">${n}</i>` : ''}</a>`;
   };
   const chat = app('chat');
   $('#tabbar').innerHTML = `<i class="tab-glider" aria-hidden="true"></i>
-    <a class="tab on" href="/" aria-current="page">${icon('house')}<span>Home</span></a>
+    <a class="tab on" href="/" aria-current="page">${sic('home')}<span>Home</span></a>
     ${tab(app('fuel-logger'))}
-    ${chat ? `<a class="tab" href="${esc(chat.path)}" data-app="chat">${icon('comments')}<span>แชต</span><i class="live-dot" ${chatOnline ? '' : 'hidden'}></i></a>` : ''}
+    ${chat ? `<a class="tab" href="${esc(chat.path)}" data-app="chat">${sic('chat')}<span>แชต</span><i class="live-dot" ${chatOnline ? '' : 'hidden'}></i></a>` : ''}
     ${tab(app('finance-app'))}
-    <button type="button" class="tab" data-report>${icon('chart-simple')}<span>รายงาน</span></button>`;
+    <button type="button" class="tab" data-report>${sic('chart')}<span>รายงาน</span></button>`;
   $('#tabbar').style.setProperty('--i', 0);
 }
 // แถบสีไปอยู่ใต้แท็บ i (ตัวหนังสือขาวตาม) · i = 0 คือ Home
@@ -431,6 +432,19 @@ const SIC = {
   tasks: '<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   pages: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',
+  // 7 ธ.ค. 2026: ไอคอนเส้นชุดเดียวกับ mock v4 แทนไอคอนทึบ (tab bar · หน้าตั้งค่า · ปุ่มเสียง)
+  home: '<path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+  chat: '<path d="M4.5 6.5a2 2 0 012-2h11a2 2 0 012 2v8a2 2 0 01-2 2H10l-4.5 3.5v-3.5h0a1 1 0 01-1-1z"/>',
+  chart: '<path d="M5 19V10M10 19V5M15 19v-7M20 19v-4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 7a5 5 0 010 10" opacity=".55"/>',
+  bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 009 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.3 14H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 9a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 009 4.6V3a2 2 0 114 0v.1a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1A1.6 1.6 0 0019.4 9H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/>',
+  app: '<rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><path d="M9.5 10.5h.01M14.5 10.5h.01M9.5 14.5c1.5 1.2 3.5 1.2 5 0"/>',
 };
 const sic = (n) => `<svg class="sic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SIC[n]}</svg>`;
 const ick = (name, v) => `<span class="c4-ic" style="background:var(--ic-${v})">${SIC[name] ? sic(name) : icon(name)}</span>`;
@@ -755,7 +769,7 @@ function rpKind(l) {
   if (l.app) return [l.app.id === 'fuel-logger' ? 'gas-pump' : l.app.id === 'finance-app' ? 'wallet' : 'bolt', 'b', l.app.name];
   return ['clock', 'a', 'สรุป'];
 }
-const RSVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RSVG = (d) => `<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RIC = {
   food: RSVG('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>'),
   card: RSVG('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
@@ -1233,7 +1247,7 @@ $('#popListen').addEventListener('click', () => {
   speak(briefLines().join(' . '), () => b.classList.remove('on'));
 });
 // สลับสว่าง/มืดจากหน้าแรก (อัตโนมัติ → สว่าง/มืด ตรงข้ามกับตอนนี้) · ตั้งละเอียดได้ที่หน้าตั้งค่า
-function renderModeBtn() { $('#modeBtn').innerHTML = icon(T.isDark() ? 'sun' : 'moon'); }
+function renderModeBtn() { $('#modeBtn').innerHTML = sic(T.isDark() ? 'sun' : 'moon'); }
 $('#modeBtn').addEventListener('click', () => { T.setMode(T.isDark() ? 'light' : 'dark'); renderModeBtn(); });
 $('#reportBack').addEventListener('click', () => closeReport());
 // แตะตรงไหนก็ได้บนหน้า welcome = ข้าม (ยกเว้นการ์ดตั้งค่าของแอปที่ยังไม่เชื่อม)
@@ -1338,24 +1352,24 @@ const modeName = () => { let m = 'auto'; try { m = JSON.parse(localStorage.getIt
 const SET_CATS = [
   ['ทั่วไป', [
     ['look', 'sun', 'a', 'หน้าตาและธีม', () => { const c = AC?.get(); const p = AC?.PRESETS.find((x) => x[0] === c?.id); return `${p ? p[1] : 'Custom'} · ${modeName()}`; }],
-    ['icon', 'house', 'b', 'App icon', () => { const i = AC?.icons() || {}; return `Hub ${i.hub || 'face'} · Chat ${i.chat || 'face'}`; }],
-    ['lang', 'comments', 'c', 'ภาษา', () => (document.documentElement.lang === 'en' ? 'English' : 'ไทย')],
+    ['icon', 'app', 'b', 'App icon', () => { const i = AC?.icons() || {}; return `Hub ${i.hub || 'face'} · Chat ${i.chat || 'face'}`; }],
+    ['lang', 'globe', 'c', 'ภาษา', () => (document.documentElement.lang === 'en' ? 'English' : 'ไทย')],
   ]],
   ['ผู้ช่วย', [
-    ['char', 'circle-half-stroke', 'd', 'ตัวละคร', () => Object.keys(ROOM_NAME).map((r) => `${ROOM_NAME[r]} ${(Char.SHAPES[charCfg[r]?.s] || [''])[0]}`).join(' · ')],
-    ['voice', 'volume-high', 'a', 'เสียงอ่าน', () => 'อ่านข้อความ · พูดเตือนตอนใช้เงิน'],
+    ['char', 'contrast', 'd', 'ตัวละคร', () => Object.keys(ROOM_NAME).map((r) => `${ROOM_NAME[r]} ${(Char.SHAPES[charCfg[r]?.s] || [''])[0]}`).join(' · ')],
+    ['voice', 'speaker', 'a', 'เสียงอ่าน', () => 'อ่านข้อความ · พูดเตือนตอนใช้เงิน'],
     ['notify', 'clock', 'b', 'แจ้งเตือน', () => 'เตือนใช้เงิน · สรุปประจำวัน'],
   ]],
   ['ระบบ', [
     ['conn', 'bolt', 'c', 'การเชื่อมต่อ', () => 'Finance · Fuel · แชตบน PC'],
-    ['dev', 'sliders', 'd', 'สำหรับ dev', () => 'Mockup'],
+    ['dev', 'filter', 'd', 'สำหรับ dev', () => 'Mockup'],
   ]],
 ];
 const SET_NAME = Object.fromEntries(SET_CATS.flatMap(([, ks]) => ks.map((k) => [k[0], k[3]])));
 let setCat = null;
 function renderSetMenu() {
   $('#setMenu').innerHTML = SET_CATS.map(([g, ks]) => `<div class="set-label">${esc(g)}</div><div class="set-card set-list">${ks.map(([k, ic, v, name, sub]) =>
-    `<button type="button" class="set-li" data-cat="${k}"><span class="c4-ic" style="background:var(--ic-${v})">${icon(ic)}</span><span class="t"><b>${esc(name)}</b><small>${esc(sub())}</small></span>${icon('chevron-right', 'chev')}</button>`).join('')}</div>`).join('');
+    `<button type="button" class="set-li" data-cat="${k}"><span class="c4-ic" style="background:var(--ic-${v})">${SIC[ic] ? sic(ic) : icon(ic)}</span><span class="t"><b>${esc(name)}</b><small>${esc(sub())}</small></span>${icon('chevron-right', 'chev')}</button>`).join('')}</div>`).join('');
 }
 function setPage(k) {
   setCat = k || null;
@@ -1762,8 +1776,8 @@ function setEmotion(e) {
 $('#syncSkip').textContent = M.sync.skip;
 // ไอคอน (Font Awesome) + ตัวละครที่ไม่เปลี่ยนตามข้อมูล
 for (const id of ['reportBack', 'settingsBack', 'logQueueBack']) $(`#${id}`).innerHTML = icon('arrow-left');
-$('#settingsBtn').innerHTML = icon('sliders');
-$('#speakBtn').innerHTML = icon('volume-high');
+$('#settingsBtn').innerHTML = sic('gear');
+$('#speakBtn').innerHTML = sic('speaker');
 $('#rpAvatar').innerHTML = Char.bot('general', charCfg);
 renderModeBtn();
 Char.applyMotion(charCfg);

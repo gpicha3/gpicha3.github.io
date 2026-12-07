@@ -254,3 +254,7 @@ a.rp4-card:active, .rp4-sub:active { transform: scale(.98); }
    → ใช้ตัวเว้นท้ายแทน (สูงกว่า tab bar + ระยะขอบล่าง) */
 .home-scroll { padding-bottom: 0; }
 .home-scroll::after { content: ''; flex: none; height: calc(env(safe-area-inset-bottom) + 120px); }
+
+/* 7 ธ.ค. 2026: ไอคอนเส้น (sic) ใน tab bar / ปุ่มกลม / ปุ่มเสียง ให้ขนาดเท่าไอคอนทึบเดิม */
+.tab svg.sic { width: 22px; height: 22px; flex: none; }
+.speak svg.sic, .circle svg.sic { width: 19px; height: 19px; }
