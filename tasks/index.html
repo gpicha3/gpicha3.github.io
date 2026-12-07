@@ -42,6 +42,17 @@
   /* แชตต่อได้แล้ว: ซ่อนแถบนี้ ให้หน้าแชตเต็มจอ (หน้าแชตมีปุ่มกลับ Hub และเผื่อแถบสถานะ iPhone เอง) */
   body.full .bar{display:none}
   .panel .link{justify-self:center;color:var(--brand);font-size:13px;font-weight:600;text-decoration:none;padding:4px 10px}
+  /* #95 ข้อ 6 (7 ธ.ค. 2026): PC ออฟไลน์ → รายการจาก cache เดียวกับหน้า Home (localStorage hub.tasks) */
+  .cached{position:absolute;inset:0;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:10px}
+  .cached .note{font-size:12px;color:var(--dim);text-align:center}
+  .cached .note b{color:#EF4444;font-weight:600}
+  .cached ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+  .cached li{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .cached li span{flex:1;min-width:0}
+  .cached li small{color:var(--dim);font-size:12px;white-space:nowrap}
+  .cached li.bad small{color:#EF4444}
+  .cached .row{display:flex;gap:8px;justify-content:center;margin-top:6px}
+  .cached button{font:inherit;font-weight:600;color:#fff;background:var(--brand);border:0;border-radius:99px;padding:8px 20px;cursor:pointer}
   .panel .go{justify-self:center;font-weight:600;color:#fff;background:var(--brand);border-radius:99px;padding:10px 22px;text-decoration:none}
 </style>
 </head>
@@ -109,7 +120,28 @@
     try { await fetch(new URL('icon.svg', url) + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal }); return true; }
     catch (e) { return false; } finally { clearTimeout(t); }
   }
+  // งานล่าสุดที่หน้า Home จำไว้ (hub.js → loadTasks เก็บ { items, total, money, at }) · ไม่มี = null
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const WHY = { overdue: 'Overdue', 'due today': 'Due today', today: 'Today', 'planned earlier': 'Planned earlier', 'due tomorrow': 'Due tomorrow', urgent: 'Urgent', 'this week': 'This week' };
+  function ago(ts) {
+    const m = Math.round((Date.now() - ts) / 60000);
+    return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว';
+  }
+  function cached() {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem('hub.tasks') || 'null'); } catch (e) { /* ignore */ }
+    if (!t || !Array.isArray(t.items)) return null;
+    const more = (t.total || 0) - t.items.length;
+    const list = t.items.length
+      ? '<ul>' + t.items.map((i) => '<li class="' + (i.why === 'overdue' ? 'bad' : '') + '"><span>' + (i.star ? '★ ' : '') + esc(i.title) + '</span><small>' + esc(WHY[i.why] || i.why || '') + '</small></li>').join('') + '</ul>'
+      : '<p class="note">วันนี้ยังไม่มีงานที่ plan หรือใกล้ due</p>';
+    return '<p class="note"><b>● ออฟไลน์</b> · PC ปิดอยู่ หรือเครื่องนี้ไม่ได้ต่อ Tailscale · ข้อมูลล่าสุดเมื่อ ' + (t.at ? ago(t.at) : '-') + '</p>' + list
+      + (more > 0 ? '<p class="note">อีก ' + more + ' งาน (ดูได้ตอน PC ออนไลน์)</p>' : '')
+      + '<div class="row"><button id="retry">ลองใหม่</button></div>';
+  }
   async function connect() {
+    if (state === 'frame') return;
+    $('msg').className = 'panel';
     const url = get();
     // ที่อยู่หน้าแชตตั้งที่หน้าตั้งค่าของ Alpha (การเชื่อมต่อ → แชต Alpha) ที่เดียว
     if (!url) { state = 'setup'; $('dot').className = 'dot'; show('msg', '<b>ยังไม่ได้ตั้งที่อยู่หน้าแชต</b><small>ใส่ที่อยู่จาก Tailscale บน PC ที่หน้าตั้งค่าของ Alpha<br>หมวดการเชื่อมต่อ → แชต Alpha</small><a class="go" href="/#settings">ไปหน้าตั้งค่า</a>'); return; }
@@ -121,6 +153,9 @@
       show('frame');
     } else {
       state = 'off'; $('dot').className = 'dot off';
+      const c = cached();
+      if (c) { show('msg'); $('msg').className = 'cached'; $('msg').innerHTML = c; $('retry').onclick = connect; return; }
+      $('msg').className = 'panel';
       show('msg', '<b>Tasks ออฟไลน์</b><small>PC ปิดอยู่ หรือเครื่องนี้ไม่ได้ต่อ Tailscale<br>ส่วนอื่นของ Hub ใช้ได้ตามปกติ</small><button id="retry">ลองใหม่</button><a class="link" href="/#settings">เปลี่ยนที่อยู่หน้าแชต</a>');
       $('retry').onclick = connect;
     }

@@ -138,11 +138,15 @@ function renderHome() {
   renderMore(alerts);
 
   // สรุปประจำวัน: หัวข้อ = ประโยคแรก · ที่เหลือแสดง 3 บรรทัด (เต็มใน popup)
-  const lines = briefLines();
+  // #95 ข้อ 5 (7 ธ.ค. 2026): ระหว่างโหลด ตัวเลขยังเป็นของเก่าจาก cache → ไม่พูดตัวเลขเก่า ขึ้น "กำลังอัปเดต…" แทน
+  // การ์ดตัวเลข (#sw) จางลงจนกว่าข้อมูลใหม่มาครบ
+  const stale = syncing && Object.values(results).some((r) => r.status === 'loading');
+  const lines = stale ? [] : briefLines();
   $('#brief').disabled = !lines.length;
-  $('#briefTitle').textContent = lines[0] || (syncing ? H.loading : hasData ? H.allGood : H.noData);
+  $('#briefTitle').textContent = lines[0] || (stale ? H.loading : syncing ? H.loading : hasData ? H.allGood : H.noData);
   $('#briefText').textContent = lines.slice(1).join(' ');
   $('#briefMore').hidden = lines.length < 2;
+  $('#sw')?.classList.toggle('is-stale', stale);
 
   // แจ้งเตือน (ทุกเรื่อง เรียงด่วนก่อน) · รายการที่รวมหลายงวดแตะแล้วกาง · ยอดเตรียมวันเงินเข้าแสดงทุกบรรทัด
   $('#alertSec').hidden = !alerts.length;
@@ -628,8 +632,8 @@ async function loadOne(a) {
   r.status = 'loading';
   const t0 = performance.now();
   try {
-    const mod = await import(a.summary);
-    const s = await withTimeout(mod.getSummary(), TIMEOUT);
+    // #95 ข้อ 7 (7 ธ.ค. 2026): timeout ครอบทั้ง import ด้วย · เน็ตหลุด/ปลายทางไม่ตอบ import ค้างได้ แล้วรายงานค้าง "กำลังอัปเดต…" ตลอด
+    const s = await withTimeout(import(a.summary).then((mod) => mod.getSummary()), TIMEOUT);
     logPerf(`summary ${a.name}`, performance.now() - t0);
     if (s?.needsSetup) { r.status = 'setup'; r.summary = null; delete cache[a.id]; }
     else {
@@ -768,7 +772,12 @@ function renderReport() {
   const ts = syncedAt || new Date();
   const lines = reportLines(); // ใช้อ่านออกเสียง + คำแซวของ Alpha
   $('.rp-title b', $('#report')).textContent = 'รายงานวันนี้';
-  $('#rpState').innerHTML = `<i class="rp4-dot${anyError ? ' bad' : ''}"></i>Alpha · ${syncing ? 'กำลังอัปเดต…' : `อัปเดต ${clock(ts).slice(0, 5)}`}`;
+  // โหลดไม่สำเร็จ = ออฟไลน์ + เวลาของข้อมูลล่าสุดที่มี (จาก cache) ไม่ใช่เวลาที่ลองโหลด
+  const lastAt = Math.max(0, ...Object.values(results).map((r) => r.at || 0));
+  const hm = (t) => clock(new Date(t)).slice(0, 5);
+  $('#rpState').innerHTML = `<i class="rp4-dot${anyError ? ' bad' : ''}"></i>Alpha · ${syncing ? 'กำลังอัปเดต…'
+    : anyError ? `ออฟไลน์ · ${lastAt ? `ข้อมูลเมื่อ ${new Date(lastAt).toDateString() === new Date().toDateString() ? hm(lastAt) : ago(lastAt)}` : 'ยังไม่มีข้อมูล'}`
+      : `อัปเดต ${clock(ts).slice(0, 5)}`}`;
   const app = (id) => APPS.find((a) => a.id === id);
   const fin = results['finance-app']?.status !== 'setup' ? results['finance-app']?.summary : null;
   const fuel = results['fuel-logger']?.status !== 'setup' ? results['fuel-logger']?.summary : null;

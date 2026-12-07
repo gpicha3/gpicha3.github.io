@@ -246,3 +246,11 @@ a.rp4-card:active, .rp4-sub:active { transform: scale(.98); }
 .c4-today .c4-tk .cb { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--faint, rgba(120,110,100,.35)); flex: none; }
 .c4-today .c4-tk .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c4-today .c4-tk .c4-pill { flex: none; font-size: 12px; }
+
+/* #95 ข้อ 5 (7 ธ.ค. 2026): การ์ดตัวเลขระหว่างรอข้อมูลใหม่ (ยังเป็นค่าจาก cache) */
+#sw.is-stale .c4-n, #sw.is-stale .c4-s { opacity: .45; transition: opacity .3s; }
+
+/* #95 ข้อ 10 (7 ธ.ค. 2026): แถว More ถูก tab bar ลอยบัง · Safari ไม่นับ padding-bottom ของกล่องเลื่อนแบบ flex
+   → ใช้ตัวเว้นท้ายแทน (สูงกว่า tab bar + ระยะขอบล่าง) */
+.home-scroll { padding-bottom: 0; }
+.home-scroll::after { content: ''; flex: none; height: calc(env(safe-area-inset-bottom) + 120px); }
